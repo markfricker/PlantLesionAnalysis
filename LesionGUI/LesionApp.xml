@@ -1,0 +1,1051 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<MATLABApp schemaVersion='1.0.0' release='R2026b.0' minRelease='R2026b'>
+    <UIFigure name='MainScreen'>
+        <CloseRequestFcn>MainScreenCloseRequest</CloseRequestFcn>
+        <Name>'Plant Lesion Analysis'</Name>
+        <Position>[0 0 1600 960]</Position>
+        <Children>
+            <TabGroup name='WorkflowTabGroup'>
+                <Position>[10 40 410 910]</Position>
+                <Children>
+                    <Tab name='FileTab'>
+                        <Title>'1 File'</Title>
+                        <Children>
+                            <Panel name='ImageFilePanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 745 390 130]</Position>
+                                <Title>'Image'</Title>
+                                <Children>
+                                    <Button name='LoadImageButton'>
+                                        <ButtonPushedFcn>LoadImageButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 75 110 23]</Position>
+                                        <Text>'Load image...'</Text>
+                                    </Button>
+                                    <Label name='ImageFileLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[130 75 250 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <CheckBox name='RotateCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 45 100 22]</Position>
+                                        <Text>'Rotate 90'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Label name='ImageSizeLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[130 45 250 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <Button name='RunAllButton'>
+                                        <ButtonPushedFcn>RunAllButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 10 110 23]</Position>
+                                        <Text>'Run all steps'</Text>
+                                    </Button>
+                                    <Label name='RunAllLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[130 10 250 22]</Position>
+                                        <Text>'crop to lesions with the settings shown'</Text>
+                                    </Label>
+                                </Children>
+                            </Panel>
+                            <Panel name='ParametersPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 595 390 140]</Position>
+                                <Title>'Parameters'</Title>
+                                <Children>
+                                    <Label name='ProfileLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 90 50 22]</Position>
+                                        <Text>'Profile'</Text>
+                                    </Label>
+                                    <DropDown name='ProfileDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[65 90 220 22]</Position>
+                                        <ValueChangedFcn>ProfileDropDownValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Button name='ParametersLoadButton'>
+                                        <ButtonPushedFcn>ParametersLoadButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 55 75 23]</Position>
+                                        <Text>'Load...'</Text>
+                                    </Button>
+                                    <Button name='ParametersSaveButton'>
+                                        <ButtonPushedFcn>ParametersSaveButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[90 55 100 23]</Position>
+                                        <Text>'Save for scan'</Text>
+                                    </Button>
+                                    <Button name='ParametersSaveAsButton'>
+                                        <ButtonPushedFcn>ParametersSaveAsButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[195 55 80 23]</Position>
+                                        <Text>'Save as...'</Text>
+                                    </Button>
+                                    <Button name='ParametersResetButton'>
+                                        <ButtonPushedFcn>ParametersResetButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[280 55 80 23]</Position>
+                                        <Text>'Defaults'</Text>
+                                    </Button>
+                                    <Button name='ParametersEditButton'>
+                                        <ButtonPushedFcn>ParametersEditButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 20 75 23]</Position>
+                                        <Text>'Edit all...'</Text>
+                                    </Button>
+                                    <Label name='ParametersSourceLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[90 20 290 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                </Children>
+                            </Panel>
+                            <Panel name='CalibrationPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 455 390 130]</Position>
+                                <Title>'Calibration'</Title>
+                                <Children>
+                                    <CheckBox name='CalibrationUseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 80 50 22]</Position>
+                                        <Text>'Use'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Button name='CalibrationDrawButton'>
+                                        <ButtonPushedFcn>CalibrationDrawButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[70 80 90 23]</Position>
+                                        <Text>'Draw line'</Text>
+                                    </Button>
+                                    <Button name='CalibrationDpiButton'>
+                                        <ButtonPushedFcn>CalibrationDpiButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[170 80 110 23]</Position>
+                                        <Text>'From image dpi'</Text>
+                                    </Button>
+                                    <Label name='CalibrationLengthLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 45 80 22]</Position>
+                                        <Text>'Length (mm)'</Text>
+                                    </Label>
+                                    <NumericEditField name='CalibrationLengthEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 Inf]</Limits>
+                                        <Position>[95 45 70 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='CalibrationResultLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 10 370 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                </Children>
+                            </Panel>
+                            <Panel name='BatchPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 285 390 160]</Position>
+                                <Title>'Batch'</Title>
+                                <Children>
+                                    <Button name='BatchFolderButton'>
+                                        <ButtonPushedFcn>BatchFolderButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 110 80 23]</Position>
+                                        <Text>'Folder...'</Text>
+                                    </Button>
+                                    <Label name='BatchFolderLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[95 110 285 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <Label name='BatchNoteLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 80 370 22]</Position>
+                                        <Text>'Profile above + each scan''s _parameters.mat'</Text>
+                                    </Label>
+                                    <CheckBox name='BatchOverlayCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 50 160 22]</Position>
+                                        <Text>'Save overlay images'</Text>
+                                        <Value>true</Value>
+                                        <ValueChangedFcn>BatchOverlayCheckBoxValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Button name='BatchRunButton'>
+                                        <ButtonPushedFcn>BatchRunButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 15 90 23]</Position>
+                                        <Text>'Run batch'</Text>
+                                    </Button>
+                                    <Label name='BatchStatusLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[105 15 275 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                </Children>
+                            </Panel>
+                        </Children>
+                    </Tab>
+                    <Tab name='LeavesTab'>
+                        <Title>'2 Leaves'</Title>
+                        <Children>
+                            <Panel name='CropPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 765 390 110]</Position>
+                                <Title>'Crop'</Title>
+                                <Children>
+                                    <Button name='CropDrawButton'>
+                                        <ButtonPushedFcn>CropDrawButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 60 65 23]</Position>
+                                        <Text>'Draw'</Text>
+                                    </Button>
+                                    <Button name='CropAutoButton'>
+                                        <ButtonPushedFcn>CropAutoButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[80 60 65 23]</Position>
+                                        <Text>'Auto'</Text>
+                                    </Button>
+                                    <Button name='CropWholeButton'>
+                                        <ButtonPushedFcn>CropWholeButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[150 60 90 23]</Position>
+                                        <Text>'Whole image'</Text>
+                                    </Button>
+                                    <Button name='CropRunButton'>
+                                        <ButtonPushedFcn>CropRunButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[300 60 80 23]</Position>
+                                        <Text>'Crop'</Text>
+                                    </Button>
+                                    <CheckBox name='CropSubsampleCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 25 90 22]</Position>
+                                        <Text>'Sub-sample'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Label name='CropKernelLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[100 25 45 22]</Position>
+                                        <Text>'Kernel'</Text>
+                                    </Label>
+                                    <DropDown name='CropKernelDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[145 25 55 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='CropRoiLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[205 25 175 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                </Children>
+                            </Panel>
+                            <Panel name='ReferencePanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 595 390 160]</Position>
+                                <Title>'Colour reference'</Title>
+                                <Children>
+                                    <Button name='ReferenceBackButton'>
+                                        <ButtonPushedFcn>ReferenceBackButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 110 85 23]</Position>
+                                        <Text>'Background'</Text>
+                                    </Button>
+                                    <Button name='ReferenceLeafButton'>
+                                        <ButtonPushedFcn>ReferenceLeafButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[100 110 55 23]</Position>
+                                        <Text>'Leaf'</Text>
+                                    </Button>
+                                    <Button name='ReferenceLesionButton'>
+                                        <ButtonPushedFcn>ReferenceLesionButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[160 110 60 23]</Position>
+                                        <Text>'Lesion'</Text>
+                                    </Button>
+                                    <Button name='ReferenceClearButton'>
+                                        <ButtonPushedFcn>ReferenceClearButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[225 110 55 23]</Position>
+                                        <Text>'Clear'</Text>
+                                    </Button>
+                                    <CheckBox name='ShadingCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[295 110 85 22]</Position>
+                                        <Text>'Shading'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Table name='ReferenceTable'>
+                                        <FontSize>10</FontSize>
+                                        <Position>[10 8 370 97]</Position>
+                                    </Table>
+                                </Children>
+                            </Panel>
+                            <Panel name='SegmentPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 410 390 175]</Position>
+                                <Title>'Leaf segmentation'</Title>
+                                <Children>
+                                    <Label name='SegmentUseLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[8 125 30 22]</Position>
+                                        <Text>'Use'</Text>
+                                    </Label>
+                                    <Label name='SegmentChannelLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[40 125 100 22]</Position>
+                                        <Text>'Channel'</Text>
+                                    </Label>
+                                    <Label name='SegmentMethodLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[145 125 85 22]</Position>
+                                        <Text>'Method'</Text>
+                                    </Label>
+                                    <Label name='SegmentValueLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[235 125 65 22]</Position>
+                                        <Text>'Value'</Text>
+                                    </Label>
+                                    <Label name='SegmentThresholdHeadLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[305 125 75 22]</Position>
+                                        <Text>'Used'</Text>
+                                    </Label>
+                                    <CheckBox name='SegmentC1UseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 110 25 22]</Position>
+                                        <Text>''</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <DropDown name='SegmentC1ChannelDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[40 110 100 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <DropDown name='SegmentC1MethodDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[145 110 85 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <NumericEditField name='SegmentC1ValueEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[235 110 65 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='SegmentC1ThresholdLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[305 110 75 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <CheckBox name='SegmentC2UseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 80 25 22]</Position>
+                                        <Text>''</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <DropDown name='SegmentC2ChannelDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[40 80 100 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <DropDown name='SegmentC2MethodDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[145 80 85 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <NumericEditField name='SegmentC2ValueEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[235 80 65 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='SegmentC2ThresholdLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[305 80 75 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <CheckBox name='SegmentC3UseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 50 25 22]</Position>
+                                        <Text>''</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <DropDown name='SegmentC3ChannelDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[40 50 100 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <DropDown name='SegmentC3MethodDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[145 50 85 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <NumericEditField name='SegmentC3ValueEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[235 50 65 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='SegmentC3ThresholdLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[305 50 75 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <Label name='SegmentSDLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 12 35 22]</Position>
+                                        <Text>'SD x'</Text>
+                                    </Label>
+                                    <DropDown name='SegmentSDDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[45 12 50 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <CheckBox name='SegmentMinAreaCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[105 12 75 22]</Position>
+                                        <Text>'Min area'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <NumericEditField name='SegmentMinAreaEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 Inf]</Limits>
+                                        <Position>[180 12 70 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.0f'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Button name='SegmentRunButton'>
+                                        <ButtonPushedFcn>SegmentRunButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[300 12 80 23]</Position>
+                                        <Text>'Segment'</Text>
+                                    </Button>
+                                </Children>
+                            </Panel>
+                            <Panel name='EditPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 275 390 125]</Position>
+                                <Title>'Edit leaf mask'</Title>
+                                <Children>
+                                    <Button name='EditAddLineButton'>
+                                        <ButtonPushedFcn>EditAddLineButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 75 85 23]</Position>
+                                        <Text>'Add line'</Text>
+                                    </Button>
+                                    <Button name='EditDelLineButton'>
+                                        <ButtonPushedFcn>EditDelLineButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[100 75 85 23]</Position>
+                                        <Text>'Erase line'</Text>
+                                    </Button>
+                                    <Button name='EditAddAreaButton'>
+                                        <ButtonPushedFcn>EditAddAreaButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[190 75 85 23]</Position>
+                                        <Text>'Add area'</Text>
+                                    </Button>
+                                    <Button name='EditDelAreaButton'>
+                                        <ButtonPushedFcn>EditDelAreaButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[280 75 95 23]</Position>
+                                        <Text>'Erase area'</Text>
+                                    </Button>
+                                    <Button name='EditUndoButton'>
+                                        <ButtonPushedFcn>EditUndoButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 42 70 23]</Position>
+                                        <Text>'Undo'</Text>
+                                    </Button>
+                                    <Button name='EditClearButton'>
+                                        <ButtonPushedFcn>EditClearButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[85 42 75 23]</Position>
+                                        <Text>'Clear all'</Text>
+                                    </Button>
+                                    <Label name='EditThicknessLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[170 42 65 22]</Position>
+                                        <Text>'Line width'</Text>
+                                    </Label>
+                                    <DropDown name='EditThicknessDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[235 42 50 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Button name='EditLoadButton'>
+                                        <ButtonPushedFcn>EditLoadButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 10 110 23]</Position>
+                                        <Text>'Load r6 edits...'</Text>
+                                    </Button>
+                                    <Label name='EditCountLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[125 10 255 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                </Children>
+                            </Panel>
+                        </Children>
+                    </Tab>
+                    <Tab name='LesionsTab'>
+                        <Title>'3 Lesions'</Title>
+                        <Children>
+                            <Panel name='ColourPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 735 390 140]</Position>
+                                <Title>'Leaf colour (hue)'</Title>
+                                <Children>
+                                    <Label name='HueRangeLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 90 75 22]</Position>
+                                        <Text>'Range'</Text>
+                                    </Label>
+                                    <NumericEditField name='HueMinEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[90 90 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <NumericEditField name='HueMaxEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[155 90 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='HueStepLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[220 90 30 22]</Position>
+                                        <Text>'step'</Text>
+                                    </Label>
+                                    <NumericEditField name='HueStepEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[255 90 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='YellowLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 60 75 22]</Position>
+                                        <Text>'Yellow band'</Text>
+                                    </Label>
+                                    <NumericEditField name='YellowMinEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[90 60 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <NumericEditField name='YellowMaxEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[155 60 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='GreenLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 30 75 22]</Position>
+                                        <Text>'Green band'</Text>
+                                    </Label>
+                                    <NumericEditField name='GreenMinEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[90 30 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <NumericEditField name='GreenMaxEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[155 30 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Button name='HueSampleButton'>
+                                        <ButtonPushedFcn>HueSampleButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[255 45 100 23]</Position>
+                                        <Text>'Sample hue'</Text>
+                                    </Button>
+                                </Children>
+                            </Panel>
+                            <Panel name='ProcessPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 645 390 80]</Position>
+                                <Title>'Pre-processing'</Title>
+                                <Children>
+                                    <CheckBox name='AlignCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 30 100 22]</Position>
+                                        <Text>'Align leaves'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='VeinsCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[115 30 105 22]</Position>
+                                        <Text>'Remove veins'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Label name='BorderLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[235 30 45 22]</Position>
+                                        <Text>'Border'</Text>
+                                    </Label>
+                                    <NumericEditField name='BorderEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 Inf]</Limits>
+                                        <Position>[285 30 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.0f'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                </Children>
+                            </Panel>
+                            <Panel name='DetectPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 400 390 235]</Position>
+                                <Title>'Lesion detection'</Title>
+                                <Children>
+                                    <CheckBox name='HueUseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 185 60 22]</Position>
+                                        <Text>'Hue'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <DropDown name='HueSignDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[75 185 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <CheckBox name='SatUseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[150 185 85 22]</Position>
+                                        <Text>'Saturation'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <DropDown name='SatSignDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[240 185 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <CheckBox name='IntUseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 155 60 22]</Position>
+                                        <Text>'Value'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <DropDown name='IntSignDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[75 155 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='ScaleMinLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 120 40 22]</Position>
+                                        <Text>'Scale'</Text>
+                                    </Label>
+                                    <DropDown name='ScaleMinDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[55 120 55 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='ScaleMaxLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[115 120 20 22]</Position>
+                                        <Text>'to'</Text>
+                                    </Label>
+                                    <DropDown name='ScaleMaxDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[140 120 55 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='AspectLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[210 120 45 22]</Position>
+                                        <Text>'Aspect'</Text>
+                                    </Label>
+                                    <NumericEditField name='AspectEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 Inf]</Limits>
+                                        <Position>[260 120 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='CorrLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 85 85 22]</Position>
+                                        <Text>'Min response'</Text>
+                                    </Label>
+                                    <NumericEditField name='CorrEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 Inf]</Limits>
+                                        <Position>[95 85 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Label name='PeakLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[170 85 85 22]</Position>
+                                        <Text>'Peak fraction'</Text>
+                                    </Label>
+                                    <NumericEditField name='PeakEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[0 1]</Limits>
+                                        <Position>[260 85 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
+                                    <Button name='ProfileToolButton'>
+                                        <ButtonPushedFcn>ProfileToolButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 45 110 23]</Position>
+                                        <Text>'Lesion profile'</Text>
+                                    </Button>
+                                    <Label name='DetectInfoLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 12 230 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <Button name='DetectRunButton'>
+                                        <ButtonPushedFcn>DetectRunButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[250 10 130 28]</Position>
+                                        <Text>'Detect lesions'</Text>
+                                    </Button>
+                                </Children>
+                            </Panel>
+                        </Children>
+                    </Tab>
+                    <Tab name='ResultsTab'>
+                        <Title>'4 Results'</Title>
+                        <Children>
+                            <DropDown name='ResultsTableDropDown'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 850 150 22]</Position>
+                                <ValueChangedFcn>ResultsTableDropDownValueChanged</ValueChangedFcn>
+                            </DropDown>
+                            <Label name='ResultsCountLabel'>
+                                <FontSize>11</FontSize>
+                                <Position>[170 850 220 22]</Position>
+                                <Text>''</Text>
+                            </Label>
+                            <Table name='ResultsTable'>
+                                <FontSize>10</FontSize>
+                                <Position>[10 365 390 475]</Position>
+                            </Table>
+                            <Panel name='PlotPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 245 390 110]</Position>
+                                <Title>'Plots'</Title>
+                                <Children>
+                                    <Button name='PlotLeavesButton'>
+                                        <ButtonPushedFcn>PlotLeavesButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 55 80 23]</Position>
+                                        <Text>'Leaves'</Text>
+                                    </Button>
+                                    <Button name='PlotLesionSizeButton'>
+                                        <ButtonPushedFcn>PlotLesionSizeButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[95 55 90 23]</Position>
+                                        <Text>'Lesion sizes'</Text>
+                                    </Button>
+                                    <Button name='PlotLesionDarkButton'>
+                                        <ButtonPushedFcn>PlotLesionDarkButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[190 55 110 23]</Position>
+                                        <Text>'Lesion darkness'</Text>
+                                    </Button>
+                                    <Button name='PlotHueButton'>
+                                        <ButtonPushedFcn>PlotHueButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 15 110 23]</Position>
+                                        <Text>'Hue histograms'</Text>
+                                    </Button>
+                                    <CheckBox name='PlotLogCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[310 55 60 22]</Position>
+                                        <Text>'log'</Text>
+                                        <ValueChangedFcn>PlotLogCheckBoxValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='PlotMmCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[310 15 60 22]</Position>
+                                        <Text>'mm'</Text>
+                                        <Value>true</Value>
+                                        <ValueChangedFcn>PlotMmCheckBoxValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                </Children>
+                            </Panel>
+                            <Panel name='ExportPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 125 390 110]</Position>
+                                <Title>'Export'</Title>
+                                <Children>
+                                    <Button name='ExportExcelButton'>
+                                        <ButtonPushedFcn>ExportExcelButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 55 125 23]</Position>
+                                        <Text>'Results to Excel...'</Text>
+                                    </Button>
+                                    <Button name='ExportImagesButton'>
+                                        <ButtonPushedFcn>ExportImagesButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[140 55 105 23]</Position>
+                                        <Text>'Save images...'</Text>
+                                    </Button>
+                                    <Button name='ExportWorkspaceButton'>
+                                        <ButtonPushedFcn>ExportWorkspaceButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[250 55 105 23]</Position>
+                                        <Text>'To workspace'</Text>
+                                    </Button>
+                                    <Label name='ExportStatusLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 15 370 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                </Children>
+                            </Panel>
+                        </Children>
+                    </Tab>
+                    <Tab name='ClusterTab'>
+                        <Title>'5 Cluster'</Title>
+                        <Children>
+                            <Panel name='CriteriaPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 755 390 120]</Position>
+                                <Title>'Local criteria'</Title>
+                                <Children>
+                                    <CheckBox name='CriteriaUseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 70 50 22]</Position>
+                                        <Text>'Use'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Label name='CriteriaMethodLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[70 70 50 22]</Position>
+                                        <Text>'Method'</Text>
+                                    </Label>
+                                    <DropDown name='CriteriaMethodDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[125 70 100 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='CriteriaChannelLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 40 50 22]</Position>
+                                        <Text>'Channel'</Text>
+                                    </Label>
+                                    <DropDown name='CriteriaChannelDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[65 40 100 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='CriteriaSizeLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[175 40 30 22]</Position>
+                                        <Text>'Size'</Text>
+                                    </Label>
+                                    <DropDown name='CriteriaSizeDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[210 40 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Button name='CriteriaRunButton'>
+                                        <ButtonPushedFcn>CriteriaRunButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[300 10 80 23]</Position>
+                                        <Text>'Run'</Text>
+                                    </Button>
+                                </Children>
+                            </Panel>
+                            <Panel name='KmeansPanel'>
+                                <FontSize>11</FontSize>
+                                <Position>[10 545 390 200]</Position>
+                                <Title>'k-means'</Title>
+                                <Children>
+                                    <CheckBox name='KmeansUseCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 150 50 22]</Position>
+                                        <Text>'Use'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Label name='KmeansModeLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[70 150 45 22]</Position>
+                                        <Text>'Mode'</Text>
+                                    </Label>
+                                    <DropDown name='KmeansModeDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[120 150 100 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='KmeansClustersLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 120 60 22]</Position>
+                                        <Text>'Clusters'</Text>
+                                    </Label>
+                                    <DropDown name='KmeansClustersDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[120 120 60 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='KmeansDistanceLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 90 60 22]</Position>
+                                        <Text>'Distance'</Text>
+                                    </Label>
+                                    <DropDown name='KmeansDistanceDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[120 90 120 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <Label name='KmeansSamplingLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 60 100 22]</Position>
+                                        <Text>'Every nth pixel'</Text>
+                                    </Label>
+                                    <DropDown name='KmeansSamplingDropDown'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[120 60 80 22]</Position>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </DropDown>
+                                    <CheckBox name='KmeansCh1CheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 32 55 22]</Position>
+                                        <Text>'Ch 1'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='KmeansCh2CheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[70 32 55 22]</Position>
+                                        <Text>'Ch 2'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='KmeansCh3CheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[130 32 55 22]</Position>
+                                        <Text>'Ch 3'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='KmeansLesionCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[190 32 65 22]</Position>
+                                        <Text>'Lesion'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='KmeansCriteriaCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[260 32 75 22]</Position>
+                                        <Text>'Criteria'</Text>
+                                        <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <Button name='KmeansPlotButton'>
+                                        <ButtonPushedFcn>KmeansPlotButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[215 5 80 23]</Position>
+                                        <Text>'Plots'</Text>
+                                    </Button>
+                                    <Button name='KmeansRunButton'>
+                                        <ButtonPushedFcn>KmeansRunButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[300 5 80 23]</Position>
+                                        <Text>'Run'</Text>
+                                    </Button>
+                                </Children>
+                            </Panel>
+                        </Children>
+                    </Tab>
+                </Children>
+            </TabGroup>
+            <DropDown name='ViewADropDown'>
+                <FontSize>11</FontSize>
+                <Position>[430 925 200 22]</Position>
+                <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
+            </DropDown>
+            <DropDown name='ViewALayerDropDown'>
+                <FontSize>11</FontSize>
+                <Position>[635 925 90 22]</Position>
+                <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
+            </DropDown>
+            <CheckBox name='OverlayCheckBox'>
+                <FontSize>11</FontSize>
+                <Position>[735 925 75 22]</Position>
+                <Text>'Outlines'</Text>
+                <Value>true</Value>
+                <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
+            </CheckBox>
+            <CheckBox name='LinkCheckBox'>
+                <FontSize>11</FontSize>
+                <Position>[815 925 85 22]</Position>
+                <Text>'Link views'</Text>
+                <Value>true</Value>
+                <ValueChangedFcn>LinkCheckBoxValueChanged</ValueChangedFcn>
+            </CheckBox>
+            <Button name='FitButton'>
+                <ButtonPushedFcn>FitButtonPushed</ButtonPushedFcn>
+                <FontSize>11</FontSize>
+                <Position>[905 925 50 23]</Position>
+                <Text>'Fit'</Text>
+            </Button>
+            <DropDown name='ViewBDropDown'>
+                <FontSize>11</FontSize>
+                <Position>[1015 925 200 22]</Position>
+                <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
+            </DropDown>
+            <DropDown name='ViewBLayerDropDown'>
+                <FontSize>11</FontSize>
+                <Position>[1220 925 90 22]</Position>
+                <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
+            </DropDown>
+            <UIAxes name='ViewAAxes'>
+                <FontSize>10</FontSize>
+                <Position>[430 330 580 590]</Position>
+            </UIAxes>
+            <UIAxes name='ViewBAxes'>
+                <FontSize>10</FontSize>
+                <Position>[1015 330 575 590]</Position>
+            </UIAxes>
+            <UIAxes name='PlotAxes1'>
+                <FontSize>10</FontSize>
+                <Position>[430 35 380 285]</Position>
+            </UIAxes>
+            <UIAxes name='PlotAxes2'>
+                <FontSize>10</FontSize>
+                <Position>[815 35 380 285]</Position>
+            </UIAxes>
+            <UIAxes name='PlotAxes3'>
+                <FontSize>10</FontSize>
+                <Position>[1200 35 390 285]</Position>
+            </UIAxes>
+            <Label name='StatusLabel'>
+                <FontSize>11</FontSize>
+                <Position>[10 8 1580 22]</Position>
+                <Text>'Load an image to start'</Text>
+            </Label>
+        </Children>
+    </UIFigure>
+    <RunConfiguration>
+        <SingleRunningInstance>true</SingleRunningInstance>
+        <StartupFcn>startupFcn</StartupFcn>
+    </RunConfiguration>
+    <AppDetails>
+        <Author>Mark Fricker</Author>
+        <Description>Quantifies Magnaporthe lesions and leaf colour on scanned rice and barley leaves</Description>
+        <Name>Plant Lesion Analysis</Name>
+        <Summary>Leaf segmentation, colour and multi-scale lesion detection on leaf scans</Summary>
+        <Version>2.0</Version>
+    </AppDetails>
+    <InternalData>
+        <AppId>f0fc6c9d-4e5e-46a9-a8b4-2c7449908c67</AppId>
+    </InternalData>
+</MATLABApp>

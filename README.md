@@ -12,10 +12,12 @@ an App Designer front end, with a schema-based parameter system.
 
 | Folder | Contents |
 |---|---|
+| `LesionGUI` | the app: `LesionApp.m` + `LesionApp.xml` (R2026b plain-text App Designer format) and its logic in `LesionGUI/private` |
 | `core/parameters` | `lesionParameterSchema` (factory defaults), `lesionParameterSchemaMeta` (option lists, bounds, tooltips), loading / saving / validation |
-| `core/run` | one function per processing step (`lesionCropRun`, `lesionSegmentRun`, ..., `lesionMeasureRun`) and `lesionPipelineRun`, which runs them all |
+| `core/run` | one function per processing step (`lesionCropRun`, `lesionSegmentRun`, ..., `lesionMeasureRun`); `lesionPipelineStep` (one step, used by the app), `lesionPipelineRun` (all steps), `lesionBatchRun` (a folder of scans) |
 | `core/dispatchers` | `lesionCriterionDispatcher` (leaf threshold criteria) |
-| `core/display`, `core/utils` | `lesionOverlayImage`; `lesionHistCounts` |
+| `core/display`, `core/utils` | `lesionOverlayImage`; `lesionHistCounts`, `lesionSuggestCrop` |
+| `utils` | `generateLesionApp.py` (one-off: created the first app files), `checkAppDesignerFormat.py` (from AnalyzER) |
 | `configs` | experiment parameter profiles (`.mat`, see `configs/README.md`) |
 | `legacy` | the GUIDE versions r3–r6 and their `ellipse.m` helper, unchanged; not on the project path |
 | `debug` | `lesionLegacyRun` (runs r6 headless with scripted inputs), `lesion_reference_harness`, stubs, logs |
@@ -23,6 +25,20 @@ an App Designer front end, with a schema-based parameter system.
 | `demos` | `makeSyntheticLeafScan` and other examples |
 
 ## Running an analysis
+
+In the app: `openProject('PlantLesionAnalysis.prj'); LesionApp`. Work through
+the tabs: **1 File** (load a scan, profile, calibration, batch), **2 Leaves**
+(crop, colour reference, shading, leaf segmentation, mask edits), **3 Lesions**
+(leaf colour bands, alignment and vein removal, lesion detection), **4 Results**
+(tables, plots, export), **5 Cluster** (local criteria, k-means). "Save for scan"
+stores the scan's settings (crop, rectangles, edits, anything changed) as
+`<scan>_parameters.mat` beside it; reopening the scan or a batch run uses them.
+
+Without the app, or for a folder of scans:
+
+```matlab
+lesionBatchRun('D:\scans', 'Profile', 'configs\scan800dpi.mat')   % results\lesion_results_<time>.xlsx
+```
 
 ```matlab
 p = lesionParameters('configs\scan800dpi.mat', 'scan1_parameters.mat');
@@ -47,7 +63,7 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   runs the unmodified r6 on every reference image and saves its outputs,
   timings and memory use. Reference set: 20 rice scans (Guy11; 3, 5 and 7 DPI;
   reps 1–3; 800 dpi, A4) in `tests/reference/images/Rep 1..3`, each with its
-  crop in `<name>_parameters.mat` (from `debug/lesionSuggestCrop`) on top of
+  crop in `<name>_parameters.mat` (from `core/utils/lesionSuggestCrop`) on top of
   the `configs/scan800dpi.mat` profile (calibration 25.4 mm per 800 pixels).
   Everything else is r6's defaults.
 - **Phase 1 (done):** the processing is in `core/` (`lesionPipelineRun`) and
@@ -57,12 +73,38 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   Two r6 crashes are fixed (local criteria names, k-means with lesion /
   criteria features); r6's other quirks are kept and documented in each
   function so results stay identical.
-- **Phase 2:** App Designer front end.
+- **Phase 2 (done, to be checked in App Designer):** `LesionGUI/LesionApp`. It
+  runs the same `lesionPipelineStep` as the headless pipeline (and
+  `testLesionApp` checks its results are identical), adds batch runs, a
+  parameter editor for every parameter, hue sampling and the lesion profile
+  tool from r6, and keeps every drawn input in the parameters.
 - **Phase 3:** speed and memory.
 - **Phase 4:** algorithm improvements, validated against hand-scored lesions.
 
 Open with `openProject('PlantLesionAnalysis.prj')`. Developed on MATLAB R2026b
-with the Image Processing and Statistics and Machine Learning toolboxes.
+(required for the app's plain-text format) with the Image Processing and
+Statistics and Machine Learning toolboxes.
+
+## Editing the app
+
+The same rules as AnalyzER:
+
+- **Code** (what a button does, new behaviour): edit the functions in
+  `LesionGUI/private`; each callback in `LesionApp.m` is one line that calls
+  `appAction`, `appParameterChanged`, `appStartup` or `appClose`. These files can
+  be edited at any time.
+- **New components, callbacks or layout:** App Designer only (Design View), with
+  `LesionApp.m` not open elsewhere. Give a new control that shows a parameter
+  the shared `ParameterValueChanged` callback and add it to
+  `LesionGUI/private/appBindings.m`; give a new button its own callback that
+  calls `appAction(app, '<callback name>', event)` and add a case there.
+- **Never rerun `utils/generateLesionApp.py`** once the app has been saved by
+  App Designer: it would overwrite both files.
+- After a scripted change to `LesionApp.m/.xml`, run
+  `python utils/checkAppDesignerFormat.py` (0 problems = App Designer will open it).
+- `runtests('testLesionApp')` drives the app hidden through its whole workflow.
+  Actions that wait for drawing or a file dialog accept the answer in place of
+  the event (e.g. `app.CropDrawButtonPushed([x y w h])`), for scripting.
 
 ## Licence
 

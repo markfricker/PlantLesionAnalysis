@@ -1,0 +1,113 @@
+function appView(app)
+%APPVIEW  Draw both views from their dropdown choices, with outlines.
+%   Zoom is kept while the image size stays the same; with 'Link views'
+%   ticked and both views the same size, zoom and pan move together.
+%   Outlines (when ticked): on the scan, the crop rectangle; on cropped
+%   images, the colour reference rectangles and mask edits; on aligned
+%   images, leaf numbers.
+
+    cat = appViewCatalogue(app);
+    views = {app.ViewAAxes, app.ViewADropDown, app.ViewALayerDropDown
+             app.ViewBAxes, app.ViewBDropDown, app.ViewBLayerDropDown};
+    sizes = cell(1, 2);
+    for v = 1:2
+        ax = views{v, 1};
+        k = find(strcmp({cat.name}, views{v, 2}.Value), 1);
+        if isempty(k)
+            cla(ax);
+            continue
+        end
+        im = viewImage(app, cat(k), views{v, 3}.Value);
+        sizes{v} = size(im, [1 2]);
+        keepZoom = ~isempty(ax.Children) && isequal(ax.UserData, sizes{v});
+        lims = {ax.XLim, ax.YLim};
+        imshow(im, 'Parent', ax, 'Border', 'tight');
+        ax.UserData = sizes{v};
+        if keepZoom
+            ax.XLim = lims{1};
+            ax.YLim = lims{2};
+        end
+        if app.OverlayCheckBox.Value
+            outlines(app, ax, cat(k));
+        end
+        title(ax, cat(k).name, 'FontSize', 10, 'FontWeight', 'normal');
+    end
+    % linkprop, not linkaxes: linkaxes on UIAxes waits for the window to be
+    % drawn, which never happens when the app runs hidden (tests, -batch)
+    if isfield(app.state, 'viewLink') && ~isempty(app.state.viewLink)
+        delete(app.state.viewLink);
+        app.state.viewLink = [];
+    end
+    if app.LinkCheckBox.Value && ~isempty(sizes{1}) && isequal(sizes{1}, sizes{2})
+        app.ViewBAxes.XLim = app.ViewAAxes.XLim;
+        app.ViewBAxes.YLim = app.ViewAAxes.YLim;
+        app.state.viewLink = linkprop([app.ViewAAxes app.ViewBAxes], {'XLim', 'YLim'});
+    end
+end
+
+function im = viewImage(app, c, layer)
+    r = app.r;
+    if strcmp(c.field, 'overlay')
+        im = lesionOverlayImage(r.cropAligned, r.lesionMask, r.analysisMask);
+    else
+        im = r.(c.field);
+    end
+    switch c.kind
+        case 'label'
+            im = label2rgb(im, 'jet', 'k', 'shuffle');
+        case 'scalar'
+            im = double(im);
+            mx = max(im(:));
+            if mx > 0, im = im ./ mx; end
+        case 'mask'
+            im = logical(im);
+    end
+    if size(im, 3) == 3
+        switch layer
+            case 'channel 1', im = im(:, :, 1);
+            case 'channel 2', im = im(:, :, 2);
+            case 'channel 3', im = im(:, :, 3);
+        end
+    end
+    if strcmp(layer, 'invert')
+        im = imcomplement(im);
+    end
+end
+
+function outlines(app, ax, c)
+    p = app.p;
+    hold(ax, 'on');
+    if strcmp(c.space, 'scan')
+        rect(ax, p.process.main.crop.roi, 'y');
+        line = p.file.main.calibration.line;
+        if ~isempty(line)
+            plot(ax, line(:, 1), line(:, 2), 'm-', 'LineWidth', 1.5);
+        end
+    elseif any(strcmp(c.field, {'crop', 'hsv', 'leafMask', 'leafMaskUnedited', 'shading'}))
+        ref = p.process.main.reference;
+        rect(ax, ref.backRoi, 'c');
+        rect(ax, ref.leafRoi, 'g');
+        rect(ax, ref.lesionRoi, 'r');
+        e = p.leaf.segmentation.edit;
+        poly(ax, e.addLine, 'g'); poly(ax, e.delLine, 'r');
+        poly(ax, e.addArea, 'c'); poly(ax, e.delArea, 'm');
+    elseif isfield(app.r, 'leafTable') && appHas(app, 'process')
+        L = app.r.leafTable;
+        text(ax, L.X, L.Y, string(L.ID), 'Color', 'y', 'FontWeight', 'bold', ...
+            'HorizontalAlignment', 'center', 'Clipping', 'on');
+    end
+    hold(ax, 'off');
+end
+
+function rect(ax, roi, colour)
+    if isempty(roi), return, end
+    x = roi(1) + [0 roi(3) roi(3) 0 0];
+    y = roi(2) + [0 0 roi(4) roi(4) 0];
+    plot(ax, x, y, '-', 'Color', colour, 'LineWidth', 1.5);
+end
+
+function poly(ax, list, colour)
+    for k = 1:numel(list)
+        plot(ax, list{k}(:, 1), list{k}(:, 2), '-', 'Color', colour, 'LineWidth', 1);
+    end
+end

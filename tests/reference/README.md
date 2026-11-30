@@ -22,6 +22,6 @@ shared storage and regenerate the references with the harness (about 25 s
 per scan). The `_parameters.mat` files are in git, so the crops used are kept.
 
 Current set: 20 rice scans (Guy11, 3/5/7 DPI, reps 1–3, 800 dpi A4). Crops
-from `debug/lesionSuggestCrop`, checked by eye; in Rep 1 7DPI-004 a diagonal
+from `core/utils/lesionSuggestCrop`, checked by eye; in Rep 1 7DPI-004 a diagonal
 leaf below the colour card is deliberately outside the crop (r6 assumes
 near-vertical leaves).
