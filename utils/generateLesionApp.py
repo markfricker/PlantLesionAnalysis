@@ -358,13 +358,18 @@ def app_id():
 
 # ---- m --------------------------------------------------------------------------
 def prop_order(c):
-    """runtime .Children order: depth first, children reversed, tabs in order"""
-    out = []
-    kids = c.children if c.tag == 'TabGroup' else list(reversed(c.children))
-    for k in kids:
-        out.append(k)
-        out += prop_order(k)
-    return out
+    """property block order: runtime .Children order (depth first, children
+    reversed, a TabGroup's tabs in order), then UIAxes moved to the end
+    (App Designer's comparison report, 2026-11-30)"""
+    def walk(c):
+        out = []
+        kids = c.children if c.tag == 'TabGroup' else list(reversed(c.children))
+        for k in kids:
+            out.append(k)
+            out += walk(k)
+        return out
+    order = walk(c)
+    return [k for k in order if k.tag != 'UIAxes'] + [k for k in order if k.tag == 'UIAxes']
 
 
 def all_components(c):
@@ -383,6 +388,26 @@ def header_lines(pieces, width=75):
         cur += p
     lines.append(cur)
     return lines
+
+
+def callback_header(kind, names, width=75):
+    """Comment header of a callback, as App Designer writes it: the
+    components in alphabetical order, as many as fit on the first line
+    (at least one), then '...and N other component(s)', wrapped at 75."""
+    names = sorted(names)
+    first = '        % ' + kind + ': '
+    shown = [names[0]]
+    for n in names[1:]:
+        if len(first + ''.join(s + ', ' for s in shown) + n + ',') > width:
+            break
+        shown.append(n)
+    rest = len(names) - len(shown)
+    if rest == 0:
+        pieces = [kind + ': '] + [s + ', ' for s in shown[:-1]] + [shown[-1]]
+    else:
+        pieces = [kind + ': '] + [s + ', ' for s in shown] + \
+                 ['...and %d other component%s' % (rest, 's' if rest > 1 else '')]
+    return header_lines(pieces, width)
 
 
 KIND = {'ButtonPushedFcn': 'Button pushed function', 'ValueChangedFcn': 'Value changed function',
@@ -424,13 +449,8 @@ def write_m():
     for cb in order:
         us = users[cb]
         kind = KIND[us[0][0]]
-        if len(us) == 1:
-            pieces = [kind + ': ', us[0][1]]
-        else:
-            pieces = [kind + ': ', us[0][1] + ', ',
-                      '...and %d other component%s' % (len(us) - 1, 's' if len(us) > 2 else '')]
         L.append('')
-        L += header_lines(pieces)
+        L += callback_header(kind, [u[1] for u in us])
         L.append('        function %s(app, event)' % cb)
         if cb == 'MainScreenCloseRequest':
             L.append('            appClose(app)')

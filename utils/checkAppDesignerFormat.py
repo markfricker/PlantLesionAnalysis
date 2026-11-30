@@ -55,6 +55,10 @@ def children(el):
 
 fig = next(e for e in root.iter() if e.get('name') and e.find('Children') is not None)
 names = [fig.get('name')] + children(fig)
+# LesionApp addition (from App Designer's comparison report, 2026-11-30):
+# UIAxes are declared after every other component, in their own order.
+tagOf = {e.get('name'): e.tag for e in root.iter() if e.get('name')}
+names = [n for n in names if tagOf.get(n) != 'UIAxes'] + [n for n in names if tagOf.get(n) == 'UIAxes']
 fmt = lambda n: '        ' + n + ' ' * max(2, 32 - len(n)) + typeOf.get(n, '<undeclared>')
 expected = [fmt(n) for n in names]
 diffs = [(k, a, b) for k, (a, b) in enumerate(zip(written, expected)) if a != b]
@@ -115,24 +119,29 @@ for k, l in enumerate(L):
     if len(kinds) != 1 or None in kinds:
         continue                                   # mixed/unknown event kinds: not modelled
     kind = kinds.pop()
-    pieces = [kind + ': ', us[0][2]]
-    if len(us) > 1:
-        pieces = [kind + ': ', us[0][2] + ', ',
-                  '...and %d other component%s' % (len(us) - 1, 's' if len(us) > 2 else '')]
+    # LesionApp version of the rule (App Designer's comparison report,
+    # 2026-11-30): a shared callback's header lists its components in
+    # ALPHABETICAL order, as many as fit on the first line (<= 75 chars,
+    # at least one), then '...and N other component(s)'. AnalyzER's
+    # 'DisplayView3DFitButton, ...and 5 other' (2026-10-07) fits this too.
+    cbNames = sorted(u[2] for u in us)
+    first = '        % ' + kind + ': '
+    shown = [cbNames[0]]
+    for n in cbNames[1:]:
+        if len(first + ''.join(s + ', ' for s in shown) + n + ',') > 75:
+            break
+        shown.append(n)
+    rest = len(cbNames) - len(shown)
+    if rest == 0:
+        pieces = [kind + ': '] + [s + ', ' for s in shown[:-1]] + [shown[-1]]
+    else:
+        pieces = [kind + ': '] + [s + ', ' for s in shown] + \
+                 ['...and %d other component%s' % (rest, 's' if rest > 1 else '')]
     want = header_lines(pieces)
     j = k - 1
     while L[j].startswith('        %'): j -= 1
     got = L[j + 1:k]
     nChecked += 1
-    if got != want and len(us) > 1:
-        # A shared callback's header names ONE of its components, and which
-        # one is App Designer's choice, not xml order (2026-10-07: it wrote
-        # and then opened 'DisplayView3DFitButton, ...and 5 other' where
-        # xml order gives XYButton). Accept any of them; the wrap and the
-        # trailing space still have to match.
-        alts = [header_lines([kind + ': ', u[2] + ', ', pieces[2]]) for u in us]
-        if got in alts:
-            want = got
     if got != want:
         problems += 1
         print('header of %s\n   file: %r\n   want: %r' % (m.group(1), got, want))

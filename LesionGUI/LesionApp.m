@@ -9,11 +9,6 @@ classdef LesionApp < matlab.apps.App
     properties (Access = public)
         MainScreen                      matlab.ui.Figure
         StatusLabel                     matlab.ui.control.Label
-        PlotAxes3                       matlab.ui.control.UIAxes
-        PlotAxes2                       matlab.ui.control.UIAxes
-        PlotAxes1                       matlab.ui.control.UIAxes
-        ViewBAxes                       matlab.ui.control.UIAxes
-        ViewAAxes                       matlab.ui.control.UIAxes
         ViewBLayerDropDown              matlab.ui.control.DropDown
         ViewBDropDown                   matlab.ui.control.DropDown
         FitButton                       matlab.ui.control.Button
@@ -189,6 +184,11 @@ classdef LesionApp < matlab.apps.App
         CriteriaMethodDropDown          matlab.ui.control.DropDown
         CriteriaMethodLabel             matlab.ui.control.Label
         CriteriaUseCheckBox             matlab.ui.control.CheckBox
+        PlotAxes3                       matlab.ui.control.UIAxes
+        PlotAxes2                       matlab.ui.control.UIAxes
+        PlotAxes1                       matlab.ui.control.UIAxes
+        ViewBAxes                       matlab.ui.control.UIAxes
+        ViewAAxes                       matlab.ui.control.UIAxes
     end
 
     properties (Access = public)
@@ -216,8 +216,8 @@ classdef LesionApp < matlab.apps.App
             appAction(app, 'LoadImageButtonPushed', event)
         end
 
-        % Value changed function: RotateCheckBox, 
-        % ...and 56 other components
+        % Value changed function: AlignCheckBox, AspectEditField, 
+        % ...and 55 other components
         function ParameterValueChanged(app, event)
             appParameterChanged(app, event)
         end
@@ -442,7 +442,8 @@ classdef LesionApp < matlab.apps.App
             appAction(app, 'KmeansRunButtonPushed', event)
         end
 
-        % Value changed function: ViewADropDown, ...and 4 other components
+        % Value changed function: OverlayCheckBox, ViewADropDown, 
+        % ...and 3 other components
         function ViewDropDownValueChanged(app, event)
             appAction(app, 'ViewDropDownValueChanged', event)
         end
