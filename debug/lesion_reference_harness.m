@@ -16,18 +16,22 @@
 % Same role as AnalyzER's debug/*_debug_harness.m scripts.
 
 proj = currentProject;
-root = proj.RootFolder;
+root = char(proj.RootFolder);   % a string otherwise, which breaks the char concatenation below
 
 %% 1. Settings
-referenceDir = fullfile(root, 'tests', 'reference', 'images');   % images + <name>_parameters.mat
+referenceDir = fullfile(root, 'tests', 'reference', 'images');   % images (any subfolder) + <name>_parameters.mat
 outDir       = fullfile(root, 'tests', 'reference');
-profile      = '';            % optional configs/*.mat applied under each image's own parameters
-checkRepeat  = true;          % run each image twice and confirm identical output
+profile      = fullfile(root, 'configs', 'scan800dpi.mat');   % applied under each image's own parameters ('' = none)
+checkRepeat  = 'first';       % 'all', 'first' (first image only) or 'none': rerun and confirm identical output
+only         = '';            % run only images whose path contains this text ('' = all), e.g. 'Rep 2'
 
 %% 2. Synthetic smoke-test image (used when the reference set is empty)
 if ~isfolder(referenceDir), mkdir(referenceDir); end
-files = [dir(fullfile(referenceDir, '*.tif')); dir(fullfile(referenceDir, '*.png')); ...
-         dir(fullfile(referenceDir, '*.jpg'))];
+files = [dir(fullfile(referenceDir, '**', '*.tif')); dir(fullfile(referenceDir, '**', '*.tiff')); ...
+         dir(fullfile(referenceDir, '**', '*.png')); dir(fullfile(referenceDir, '**', '*.jpg'))];
+if ~isempty(only)
+    files = files(contains(fullfile({files.folder}, {files.name}), only));
+end
 if isempty(files)
     fprintf('No reference images in %s: using a synthetic scan.\n', referenceDir);
     makeSyntheticLeafScan(fullfile(referenceDir, 'synthetic01.png'));
@@ -35,6 +39,7 @@ if isempty(files)
     p.process.main.reference.backRoi = [5 5 30 30];          % white corner of the synthetic scan
     lesionParameterSave(fullfile(referenceDir, 'synthetic01_parameters.mat'), p);
     files = dir(fullfile(referenceDir, 'synthetic01.png'));
+    profile = '';
 end
 
 %% 3. Run the legacy program on every image
@@ -49,13 +54,17 @@ for k = 1:numel(files)
     if ~isfile(pFile), pFile = ''; end
     p = lesionParameters(profile, pFile);
 
-    fprintf('\n=== %s ===\n', files(k).name);
-    outFile = fullfile(outDir, [name '_r6.mat']);
+    % reference named after the image's subfolder too (e.g. Rep1_<name>_r6.mat)
+    sub = erase(strrep(files(k).folder, referenceDir, ''), {filesep, ' '});
+    if ~isempty(sub), sub = [sub '_']; end
+    fprintf('\n=== %s%s (%d of %d) ===\n', sub, files(k).name, k, numel(files));
+    outFile = fullfile(outDir, [sub name '_r6.mat']);
     ref = lesionLegacyRun(imageFile, p, 'SaveFile', outFile);
     disp(struct2table(ref.steps));
 
     same = NaN;
-    if checkRepeat && isempty(ref.steps(end).error)
+    repeat = strcmp(checkRepeat, 'all') || (strcmp(checkRepeat, 'first') && k == 1);
+    if repeat && isempty(ref.steps(end).error)
         ref2 = lesionLegacyRun(imageFile, p);
         same = isequaln(ref.data, ref2.data);
         fprintf('Repeat run identical: %d\n', same);

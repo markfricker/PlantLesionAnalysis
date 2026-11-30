@@ -40,7 +40,10 @@ codegen/
 *.sbproj.bak
 
 # Reference scans and r6 reference outputs (large; may be unpublished data)
-tests/reference/images/
+tests/reference/images/**/*.tif
+tests/reference/images/**/*.tiff
+tests/reference/images/**/*.png
+tests/reference/images/**/*.jpg
 tests/reference/*.mat
 
 # Harness run logs

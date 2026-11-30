@@ -34,7 +34,11 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
 
 - **Phase 0 (done):** the r6 reference harness. `debug/lesion_reference_harness`
   runs the unmodified r6 on every reference image and saves its outputs,
-  timings and memory use.
+  timings and memory use. Reference set: 20 rice scans (Guy11; 3, 5 and 7 DPI;
+  reps 1–3; 800 dpi, A4) in `tests/reference/images/Rep 1..3`, each with its
+  crop in `<name>_parameters.mat` (from `debug/lesionSuggestCrop`) on top of
+  the `configs/scan800dpi.mat` profile (calibration 25.4 mm per 800 pixels).
+  Everything else is r6's defaults.
 - **Phase 1:** move the processing into `core/`, tested against the r6 references.
 - **Phase 2:** App Designer front end.
 - **Phase 3:** speed and memory.
