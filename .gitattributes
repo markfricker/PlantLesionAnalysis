@@ -31,3 +31,8 @@
 *.pdf binary
 *.png binary
 *.xlsx binary
+
+## App Designer plain-text app: must stay CRLF on every checkout (App Designer
+## compares LesionApp.m byte for byte; see tests/testLesionAppFileFormat.m)
+LesionGUI/LesionApp.m text eol=crlf
+LesionGUI/LesionApp.xml text eol=crlf

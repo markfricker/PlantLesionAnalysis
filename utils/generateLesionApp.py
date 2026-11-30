@@ -337,11 +337,23 @@ def write_xml():
               '        <Version>2.0</Version>',
               '    </AppDetails>',
               '    <InternalData>',
-              '        <AppId>%s</AppId>' % uuid.uuid4(),
+              '        <AppId>%s</AppId>' % app_id(),
               '    </InternalData>',
               '</MATLABApp>', '']
-    with open(os.path.join(OUT, 'LesionApp.xml'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('\n'.join(lines))
+    # App Designer writes CRLF, ending with a CRLF after </MATLABApp>
+    with open(os.path.join(OUT, 'LesionApp.xml'), 'w', encoding='utf-8', newline='') as f:
+        f.write('\r\n'.join(lines))
+
+
+def app_id():
+    """keep the app's id if the xml already exists"""
+    path = os.path.join(OUT, 'LesionApp.xml')
+    if os.path.isfile(path):
+        import re
+        m = re.search(r'<AppId>([^<]+)</AppId>', open(path, encoding='utf-8').read())
+        if m:
+            return m.group(1)
+    return str(uuid.uuid4())
 
 
 # ---- m --------------------------------------------------------------------------
@@ -439,9 +451,12 @@ def write_m():
           '            end',
           '        end',
           '    end',
-          'end', '']
-    with open(os.path.join(OUT, 'LesionApp.m'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('\n'.join(L))
+          'end']
+    # App Designer compares the file byte for byte: CRLF line endings, no
+    # BOM, no tabs, and NO newline after the final 'end' (a trailing
+    # newline alone triggers "edited outside App Designer")
+    with open(os.path.join(OUT, 'LesionApp.m'), 'w', encoding='utf-8', newline='') as f:
+        f.write('\r\n'.join(L))
     return order
 
 
