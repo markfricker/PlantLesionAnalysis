@@ -73,7 +73,7 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   Two r6 crashes are fixed (local criteria names, k-means with lesion /
   criteria features); r6's other quirks are kept and documented in each
   function so results stay identical.
-- **Phase 2 (done, to be checked in App Designer):** `LesionGUI/LesionApp`. It
+- **Phase 2 (done; opens cleanly in App Designer, 2026-11-30):** `LesionGUI/LesionApp`. It
   runs the same `lesionPipelineStep` as the headless pipeline (and
   `testLesionApp` checks its results are identical), adds batch runs, a
   parameter editor for every parameter, hue sampling and the lesion profile
@@ -100,8 +100,12 @@ The same rules as AnalyzER:
   calls `appAction(app, '<callback name>', event)` and add a case there.
 - **Never rerun `utils/generateLesionApp.py`** once the app has been saved by
   App Designer: it would overwrite both files.
-- After a scripted change to `LesionApp.m/.xml`, run
-  `python utils/checkAppDesignerFormat.py` (0 problems = App Designer will open it).
+- After a scripted change to `LesionApp.m/.xml`, and after any App Designer
+  save that adds components, run `python utils/checkAppDesignerFormat.py` and
+  `runtests('testLesionAppFileFormat')`. Beyond AnalyzER's rules the checker
+  knows that UIAxes are declared last and that a shared callback's header
+  lists its components alphabetically. If App Designer still warns, its
+  "View code differences" report shows the exact lines.
 - `runtests('testLesionApp')` drives the app hidden through its whole workflow.
   Actions that wait for drawing or a file dialog accept the answer in place of
   the event (e.g. `app.CropDrawButtonPushed([x y w h])`), for scripting.
