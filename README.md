@@ -13,12 +13,23 @@ an App Designer front end, with a schema-based parameter system.
 | Folder | Contents |
 |---|---|
 | `core/parameters` | `lesionParameterSchema` (factory defaults), `lesionParameterSchemaMeta` (option lists, bounds, tooltips), loading / saving / validation |
-| `core/run`, `core/dispatchers`, `core/display`, `core/utils` | processing steps, method dispatchers, display helpers (Phase 1 onwards) |
+| `core/run` | one function per processing step (`lesionCropRun`, `lesionSegmentRun`, ..., `lesionMeasureRun`) and `lesionPipelineRun`, which runs them all |
+| `core/dispatchers` | `lesionCriterionDispatcher` (leaf threshold criteria) |
+| `core/display`, `core/utils` | `lesionOverlayImage`; `lesionHistCounts` |
 | `configs` | experiment parameter profiles (`.mat`, see `configs/README.md`) |
 | `legacy` | the GUIDE versions r3–r6 and their `ellipse.m` helper, unchanged; not on the project path |
 | `debug` | `lesionLegacyRun` (runs r6 headless with scripted inputs), `lesion_reference_harness`, stubs, logs |
 | `tests` | unit tests and the r6 reference outputs (`tests/reference`) |
 | `demos` | `makeSyntheticLeafScan` and other examples |
+
+## Running an analysis
+
+```matlab
+p = lesionParameters('configs\scan800dpi.mat', 'scan1_parameters.mat');
+r = lesionPipelineRun('scan1.tiff', p);   % results struct: leafTable, lesionTable, masks, ...
+r.steps                                   % time and memory per step
+imshow(lesionOverlayImage(r.cropAligned, r.lesionMask, r.analysisMask))
+```
 
 ## Parameters
 
@@ -39,7 +50,13 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   crop in `<name>_parameters.mat` (from `debug/lesionSuggestCrop`) on top of
   the `configs/scan800dpi.mat` profile (calibration 25.4 mm per 800 pixels).
   Everything else is r6's defaults.
-- **Phase 1:** move the processing into `core/`, tested against the r6 references.
+- **Phase 1 (done):** the processing is in `core/` (`lesionPipelineRun`) and
+  reproduces r6 exactly: all 81 r6 outputs on all 20 reference scans
+  (`testLesionReferenceScans`) and on synthetic scans covering every step and
+  option (`testLesionAgainstLegacy`). 7–12 s per scan, against r6's 19–27 s.
+  Two r6 crashes are fixed (local criteria names, k-means with lesion /
+  criteria features); r6's other quirks are kept and documented in each
+  function so results stay identical.
 - **Phase 2:** App Designer front end.
 - **Phase 3:** speed and memory.
 - **Phase 4:** algorithm improvements, validated against hand-scored lesions.
