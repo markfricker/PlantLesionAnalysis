@@ -1,6 +1,6 @@
-function [lesionResponse, lesionScale, enhanced] = lesionEnhanceRun(hsvDeveined, analysisMask, leafMaxInt, p, hueScale)
+function [lesionResponse, lesionScale] = lesionEnhanceRun(hsvDeveined, analysisMask, leafMaxInt, p, hueScale)
 %LESIONENHANCERUN  Multi-scale lesion filter response (r6 Lesions button, first part).
-%   [lesionResponse, lesionScale, enhanced] =
+%   [lesionResponse, lesionScale] =
 %       lesionEnhanceRun(hsvDeveined, analysisMask, leafMaxInt, p, hueScale)
 %     hsvDeveined   lesionVeinRun output
 %     analysisMask  lesionVeinRun output; responses outside it are 0
@@ -21,8 +21,8 @@ function [lesionResponse, lesionScale, enhanced] = lesionEnhanceRun(hsvDeveined,
 %   The response at a scale is the mean over the channels in use, with
 %   negative values set to 0; lesionResponse is the maximum over scales
 %   (single) and lesionScale the radius (s/2) of the scale giving it.
-%   enhanced is the deveined image with H and V replaced by 1 - their
-%   stretched values (for display and k-means 'enhanced' mode).
+%   r6's 'enhanced' image (H and V stretched and inverted) is made on
+%   demand by lesionEnhancedImage, so it is not held in memory here.
 %
 %   Kept from r6 so results match: the per-channel responses are held in
 %   single precision; the radius formula assumes scale.step = 2.
@@ -33,20 +33,15 @@ function [lesionResponse, lesionScale, enhanced] = lesionEnhanceRun(hsvDeveined,
     scales = p.scale.min:p.scale.step:p.scale.max;
 
     % channel images (do not depend on the scale)
-    enhanced = hsvDeveined;
     chan = cell(1, 3);
     if use(1)
-        h = imadjust(hsvDeveined(:, :, 1), [hueScale.min; hueScale.max], [0; 1]);
-        enhanced(:, :, 1) = 1 - h;
-        chan{1} = h;
+        chan{1} = lesionStretchChannel(hsvDeveined, 1, leafMaxInt, hueScale);
     end
     if use(2)
         chan{2} = hsvDeveined(:, :, 2);
     end
     if use(3)
-        v = imadjust(hsvDeveined(:, :, 3), [0; mean(leafMaxInt)], [0; 1]);
-        enhanced(:, :, 3) = 1 - v;
-        chan{3} = v;
+        chan{3} = lesionStretchChannel(hsvDeveined, 3, leafMaxInt, hueScale);
     end
     for c = find(use)
         if strcmp(signs{c}, 'neg')

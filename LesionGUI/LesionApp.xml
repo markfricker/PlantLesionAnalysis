@@ -5,6 +5,26 @@
         <Name>'Plant Lesion Analysis'</Name>
         <Position>[0 0 1600 960]</Position>
         <Children>
+            <UIAxes name='ViewAAxes'>
+                <FontSize>10</FontSize>
+                <Position>[430 330 580 590]</Position>
+            </UIAxes>
+            <UIAxes name='ViewBAxes'>
+                <FontSize>10</FontSize>
+                <Position>[1015 330 575 590]</Position>
+            </UIAxes>
+            <UIAxes name='PlotAxes1'>
+                <FontSize>10</FontSize>
+                <Position>[430 35 380 285]</Position>
+            </UIAxes>
+            <UIAxes name='PlotAxes2'>
+                <FontSize>10</FontSize>
+                <Position>[815 35 380 285]</Position>
+            </UIAxes>
+            <UIAxes name='PlotAxes3'>
+                <FontSize>10</FontSize>
+                <Position>[1200 35 390 285]</Position>
+            </UIAxes>
             <TabGroup name='WorkflowTabGroup'>
                 <Position>[10 40 410 910]</Position>
                 <Children>
@@ -1007,26 +1027,6 @@
                 <Position>[1220 925 90 22]</Position>
                 <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
             </DropDown>
-            <UIAxes name='ViewAAxes'>
-                <FontSize>10</FontSize>
-                <Position>[430 330 580 590]</Position>
-            </UIAxes>
-            <UIAxes name='ViewBAxes'>
-                <FontSize>10</FontSize>
-                <Position>[1015 330 575 590]</Position>
-            </UIAxes>
-            <UIAxes name='PlotAxes1'>
-                <FontSize>10</FontSize>
-                <Position>[430 35 380 285]</Position>
-            </UIAxes>
-            <UIAxes name='PlotAxes2'>
-                <FontSize>10</FontSize>
-                <Position>[815 35 380 285]</Position>
-            </UIAxes>
-            <UIAxes name='PlotAxes3'>
-                <FontSize>10</FontSize>
-                <Position>[1200 35 390 285]</Position>
-            </UIAxes>
             <Label name='StatusLabel'>
                 <FontSize>11</FontSize>
                 <Position>[10 8 1580 22]</Position>
@@ -1048,4 +1048,6 @@
     <InternalData>
         <AppId>f0fc6c9d-4e5e-46a9-a8b4-2c7449908c67</AppId>
     </InternalData>
+    <!-- Thumbnail is used by file previewers. To change how the thumbnail is captured or stored, use the App Details dialog box in App Designer. -->
+    <Thumbnail autoCapture='true'>data:image/jpg;base64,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</Thumbnail>
 </MATLABApp>

@@ -32,6 +32,8 @@ function cat = appViewCatalogue(app)
         f = list{k, 2};
         if strcmp(f, 'overlay')
             keep(k) = isfield(r, 'lesionMask');
+        elseif strcmp(f, 'enhanced')            % made on demand (lesionEnhancedImage)
+            keep(k) = isfield(r, 'hsvDeveined') && isfield(r, 'leafTable');
         else
             keep(k) = isfield(r, f) && ~isempty(r.(f));
         end

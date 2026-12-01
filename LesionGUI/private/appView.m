@@ -49,6 +49,9 @@ function im = viewImage(app, c, layer)
     r = app.r;
     if strcmp(c.field, 'overlay')
         im = lesionOverlayImage(r.cropAligned, r.lesionMask, r.analysisMask);
+    elseif strcmp(c.field, 'enhanced')
+        im = lesionEnhancedImage(r.hsvDeveined, r.leafTable.MaxInt, app.p.lesion.detection, ...
+            app.p.leaf.colour.hueScale);
     else
         im = r.(c.field);
     end

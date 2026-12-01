@@ -16,8 +16,9 @@ function r = lesionPipelineStep(r, p, step)
 %     'process'    leafStatsOriginal ... ->  aligned images and masks, hsvDeveined,
 %                                            analysisMask, leafTable, leafStats,
 %                                            hueHistogram, hueBins, leafLabel
-%     'lesions'    process outputs       ->  enhanced, lesionResponse, lesionScale,
+%     'lesions'    process outputs       ->  lesionResponse, lesionScale,
 %                                            lesionMask, lesionPeak, lesionTable
+%                                            (r6's 'enhanced': lesionEnhancedImage)
 %     'criteria'   process outputs       ->  localImage ([] when off)
 %     'kmeans'     lesions outputs       ->  clusterLabel, classIdx, clusterCentres,
 %                                            clusterFeatures (removed when off)
@@ -66,11 +67,13 @@ function r = lesionPipelineStep(r, p, step)
             [r.leafMaskAligned, r.cropAligned, r.hsvAligned] = lesionAlignRun(r.leafMask, r.crop, ...
                 r.hsv, r.leafStatsOriginal, p.leaf.process.align);
             [r.hsvDeveined, r.analysisMask] = lesionVeinRun(r.hsvAligned, r.leafMaskAligned, p.leaf.process);
-            [r.leafTable, r.leafStats, r.hueHistogram, r.hueBins, r.leafLabel] = ...
+            [r.leafTable, s, r.hueHistogram, r.hueBins, r.leafLabel] = ...
                 lesionLeafStatsRun(r.leafMaskAligned, r.hsvAligned, r.mmPerPixel, p.leaf.colour);
+            % pixel lists and masks are not used later (and are ~7 bytes per leaf pixel)
+            r.leafStats = rmfield(s, {'PixelIdxList', 'PixelValues', 'Image'});
 
         case 'lesions'
-            [response, r.lesionScale, r.enhanced] = lesionEnhanceRun(r.hsvDeveined, r.analysisMask, ...
+            [response, r.lesionScale] = lesionEnhanceRun(r.hsvDeveined, r.analysisMask, ...
                 r.leafTable.MaxInt, p.lesion.detection, p.leaf.colour.hueScale);
             [r.lesionMask, r.lesionPeak, r.lesionResponse] = lesionDetectRun(response, ...
                 p.lesion.detection.threshold);
@@ -89,9 +92,14 @@ function r = lesionPipelineStep(r, p, step)
             r = rmfield(r, intersect(fieldnames(r), f));
             if p.cluster.main.kmeans.use
                 if ~isfield(r, 'localImage'), r.localImage = []; end
+                enhanced = [];
+                if strcmp(p.cluster.main.kmeans.mode, 'enhanced')
+                    enhanced = lesionEnhancedImage(r.hsvDeveined, r.leafTable.MaxInt, ...
+                        p.lesion.detection, p.leaf.colour.hueScale);
+                end
                 rng(0, 'twister');          % k-means replicates start from random seeds
                 [r.clusterLabel, r.classIdx, r.clusterCentres, r.clusterFeatures] = lesionKmeansRun( ...
-                    r.cropAligned, r.hsvAligned, r.enhanced, r.lesionResponse, r.localImage, ...
+                    r.cropAligned, r.hsvAligned, enhanced, r.lesionResponse, r.localImage, ...
                     r.analysisMask, p.cluster.main.kmeans);
             end
 

@@ -34,7 +34,7 @@ function T = lesionCompareToLegacy(ref, r)
         'process',   'freq',              @(r) r.hueHistogram
         'process',   'hbins',             @(r) r.hueBins
         'process',   'leaves',            @(r) r.leafLabel
-        'lesions',   'enhanced',          @(r) r.enhanced
+        'lesions',   'enhanced',          @(r) lesionEnhancedImage(r.hsvDeveined, r.leafTable.MaxInt, ref.p.lesion.detection, ref.p.leaf.colour.hueScale)
         'lesions',   'lesion_max',        @(r) r.lesionResponse
         'lesions',   'lesion_size',       @(r) r.lesionScale
         'lesions',   'lesions',           @(r) r.lesionPeak

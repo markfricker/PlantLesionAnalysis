@@ -48,3 +48,6 @@ tests/reference/*.mat
 
 # Harness run logs
 debug/harness_logs/
+
+# Batch output written beside the scans (app or lesionBatchRun)
+tests/reference/images/**/results/

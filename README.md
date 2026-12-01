@@ -78,7 +78,25 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   `testLesionApp` checks its results are identical), adds batch runs, a
   parameter editor for every parameter, hue sampling and the lesion profile
   tool from r6, and keeps every drawn input in the parameters.
-- **Phase 3:** speed and memory.
+- **Phase 3 (done):** speed and memory, with results still identical to r6 on
+  all 20 reference scans. Lesion detection runs the watershed on each group
+  of responding pixels instead of the whole image (5-15x faster for that
+  step); r6's 'enhanced' image is made on demand (`lesionEnhancedImage`);
+  the aligned leaf stats no longer carry pixel lists; TIFF scans with a crop
+  are read for the crop region only; `lesionPipelineRun(..., 'Keep',
+  'results')` frees intermediates as soon as no later step needs them (batch
+  runs use it); `lesionBatchRun(..., 'UseParallel', true)` runs one scan per
+  worker. Measured on the same machine and scans (largest scan, 23 Mpx crop):
+
+  | | Phase 2 | Phase 3 | Phase 3, `Keep 'results'` |
+  |---|---|---|---|
+  | time per scan | 16.5 s | 12.1 s | 11.2 s |
+  | peak memory above start | 4.5 GB | 3.4 GB | 2.9 GB |
+  | results kept | 2.8 GB | 2.1 GB | 0.2 GB |
+  | 20 scans, batch | | 223 s serial | 71 s with 6 workers |
+
+  Parallel runs can differ from serial ones in the last digit (~1e-16) of
+  the leaf MeanHue / MeanColour only (thread count changes summation order).
 - **Phase 4:** algorithm improvements, validated against hand-scored lesions.
 
 Open with `openProject('PlantLesionAnalysis.prj')`. Developed on MATLAB R2026b
