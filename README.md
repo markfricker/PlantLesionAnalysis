@@ -23,6 +23,7 @@ an App Designer front end, with a schema-based parameter system.
 | `debug` | `lesionLegacyRun` (runs r6 headless with scripted inputs), `lesion_reference_harness`, stubs, logs |
 | `tests` | unit tests and the r6 reference outputs (`tests/reference`) |
 | `demos` | `makeSyntheticLeafScan` and other examples |
+| `tools` | `lesionScoringTool` (hand scoring of lesions; ground truth for Phase 4) |
 
 ## Running an analysis
 
@@ -97,7 +98,27 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
 
   Parallel runs can differ from serial ones in the last digit (~1e-16) of
   the leaf MeanHue / MeanColour only (thread count changes summation order).
-- **Phase 4:** algorithm improvements, validated against hand-scored lesions.
+- **Phase 4:** algorithm improvements, validated against hand-scored lesions
+  (see "Scoring lesions by hand" below).
+
+## Scoring lesions by hand
+
+Ground truth for Phase 4: `lesionScoringTool('<scan>.tiff')` (in `tools/`).
+Draw **regions** and mark **every** lesion inside each one (left-click;
+right-click = uncertain, counted neither way); optionally outline some lesions
+to check areas. Anything the analysis finds inside a region without a mark is a
+false positive, so a region must be scored completely. A few regions of
+roughly 1-3 cm per scan, on healthy and diseased leaves and at each DPI, are
+enough to start; at 7 DPI a 2 x 3 cm region can hold 50 or more lesions.
+Scores are saved as `<scan>_scores.mat` beside the scan (scan pixel
+coordinates, so they stay valid if the crop or alignment changes) and are
+small enough to keep in git.
+
+`debug/lesion_score_evaluation` runs the analysis on every scored scan and
+reports precision, recall and F1, why each missed lesion was missed (not on a
+leaf, outside the analysed area, merged with a neighbour, not detected) and,
+for outlined lesions, area ratio and Dice overlap. It is the yardstick for
+every Phase 4 change; `override` in the script tries parameter changes.
 
 Open with `openProject('PlantLesionAnalysis.prj')`. Developed on MATLAB R2026b
 (required for the app's plain-text format) with the Image Processing and
