@@ -56,6 +56,9 @@ fprintf('TP %d, FP %d, FN %d: precision %.3f, recall %.3f, F1 %.3f\n', tp, fp, f
     precision, recall, 2 * precision * recall / max(eps, precision + recall));
 fprintf('misses: not on leaf %d, outside analysis %d, merged %d, not detected %d\n', ...
     sum(summary.FNNotOnLeaf), sum(summary.FNOutsideAnalysis), sum(summary.FNMerged), sum(summary.FNNotDetected));
+fprintf('healthy leaf points: %d, %d in a detected lesion, %d not on the leaf mask\n', ...
+    sum(summary.LeafPoints), sum(summary.LeafInLesion), sum(summary.LeafNotOnLeaf));
+fprintf('background points: %d, %d on the leaf mask\n', sum(summary.BackgroundPoints), sum(summary.BackgroundOnLeaf));
 disp(summary);
 
 out = fullfile(root, 'debug', 'harness_logs', ['scores_' char(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) '.xlsx']);

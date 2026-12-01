@@ -1,6 +1,7 @@
 function appView(app)
 %APPVIEW  Draw both views from their dropdown choices, with outlines.
-%   Zoom is kept while the image size stays the same; with 'Link views'
+%   Zoom is kept while the image size stays the same, and the view always
+%   fills the axes box (lesionAxesFill); with 'Link views'
 %   ticked and both views the same size, zoom and pan move together.
 %   Outlines (when ticked): on the scan, the crop rectangle; on cropped
 %   images, the colour reference rectangles and mask edits; on aligned
@@ -23,10 +24,11 @@ function appView(app)
         lims = {ax.XLim, ax.YLim};
         imshow(im, 'Parent', ax, 'Border', 'tight');
         ax.UserData = sizes{v};
-        if keepZoom
-            ax.XLim = lims{1};
-            ax.YLim = lims{2};
+        if ~keepZoom
+            lims = {[0.5 sizes{v}(2) + 0.5], [0.5 sizes{v}(1) + 0.5]};
         end
+        % the view fills the axes box, so a zoomed view uses its full width
+        lesionAxesFill(ax, lims{:});
         if app.OverlayCheckBox.Value
             outlines(app, ax, cat(k));
         end

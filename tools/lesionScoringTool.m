@@ -6,24 +6,34 @@ function tool = lesionScoringTool(scanFile, varargin)
 %       scan's own <name>_parameters.mat to find its crop (default
 %       configs/scan800dpi.mat when it exists)
 %
+%   The window has an overview of the whole crop (left) and a detail view
+%   (right). Click the overview to move the detail view there, or onto the
+%   region clicked; marks are placed in the detail view.
+%
 %   How to score:
-%     1. 'Add region' and draw a rectangle round part of a leaf (or
-%        several leaves). Score a region COMPLETELY: every lesion in it
-%        must be marked, because anything the analysis finds there without
-%        a mark counts as a false positive. A strip a few cm long across
-%        2-3 leaves is a good unit; pick regions from different leaves,
-%        healthy and diseased.
+%     1. Move the detail view to part of a leaf, 'Add region' and draw a
+%        rectangle in the detail view. Score a region COMPLETELY: every
+%        lesion in it must be marked, because anything the analysis finds
+%        there without a mark counts as a false positive. A strip a few cm
+%        long across 2-3 leaves is a good unit; pick regions from different
+%        leaves, healthy and diseased.
 %     2. With 'Click' set to 'lesion', click the centre of each lesion in
 %        the region. Right-click (or 'Click' = 'uncertain') marks one you
 %        are not sure of: it counts neither as found nor as missed.
-%        'Click' = 'delete' removes the mark nearest the click.
-%     3. Optionally 'Outline' a few lesions (draw round the lesion; the
-%        outline belongs to the mark inside it) to check lesion areas.
+%        'healthy leaf' and 'background' mark points that are NOT lesions,
+%        anywhere (no region needed): spot checks of false positives and of
+%        the leaf segmentation, and labelled points for Phase 4.
+%        'delete' removes the mark nearest the click. Keys 1-5 choose the
+%        click type; Ctrl+Z undoes.
+%     3. Optionally 'Outline' a few lesions (draw round the lesion in the
+%        detail view; the outline belongs to the mark inside it) to check
+%        lesion areas.
 %     4. 'Save' writes <scan name>_scores.mat beside the scan (scan pixel
 %        coordinates, so it stays valid if the crop changes). Saved scores
 %        are reopened with the scan.
-%   Use the axes toolbar to zoom and pan (clicks do not mark while zoom
-%   or pan is on); 'Go to region' zooms to the selected region.
+%   Both views zoom and pan with their toolbars (clicks do not mark while
+%   zoom or pan is on; drawing a region or an outline turns them off).
+%   Selecting a region in the list shows it in the detail view.
 %
 %   The tool deliberately does not show the analysis' own lesions, so the
 %   scores are independent of it. Compare with lesionScoreEvaluate
@@ -31,8 +41,9 @@ function tool = lesionScoringTool(scanFile, varargin)
 %
 %   tool = lesionScoringTool(...) returns a struct of functions for
 %   scripting and tests: tool.addRegion([x y w h]), tool.mark([x y], type),
-%   tool.outline(vertices), tool.save(), tool.scores(), tool.close(); all
-%   positions in crop pixels as shown in the window.
+%   tool.outline(vertices), tool.show(k), tool.save(), tool.scores(),
+%   tool.close(); positions in crop pixels as shown in the window; types
+%   'lesion', 'uncertain', 'leaf', 'background', 'delete'.
 
     o = inputParser;
     root = fileparts(fileparts(mfilename('fullpath')));
@@ -55,103 +66,154 @@ function tool = lesionScoringTool(scanFile, varargin)
     r = lesionPipelineRun(scanFile, p, 'Until', 'crop');
     crop = r.crop;
     clear r
+    [nr, nc, ~] = size(crop);
 
     S = lesionScoresLoad(scanFile);
     undo = {};
+    types = {'lesion', 'uncertain', 'leaf', 'background', 'delete'};
+    typeLabels = {'lesion', 'uncertain', 'healthy leaf', 'background', 'delete'};
+    style = struct( ...                                  % marker, colour, size
+        'lesion',     {{'+', [0 1 0], 10}}, ...
+        'uncertain',  {{'o', [1 0.6 0], 9}}, ...
+        'leaf',       {{'x', [1 0 1], 9}}, ...
+        'background', {{'s', [0.2 0.5 1], 9}});
 
     % ---- window ------------------------------------------------------------------
-    fig = uifigure('Name', ['Lesion scoring - ' name], 'Position', [80 60 1400 900]);
-    g = uigridlayout(fig, [2 2], 'ColumnWidth', {260, '1x'}, 'RowHeight', {'1x', 22});
-    side = uigridlayout(g, [16 2], 'RowHeight', repmat({26}, 1, 16), 'ColumnWidth', {'1x', '1x'});
+    fig = uifigure('Name', ['Lesion scoring - ' name], 'Position', [60 50 1500 920]);
+    g = uigridlayout(fig, [2 3], 'ColumnWidth', {250, '1x', '2x'}, 'RowHeight', {'1x', 22});
+    side = uigridlayout(g, [17 2], 'RowHeight', repmat({26}, 1, 17), 'ColumnWidth', {'1x', '1x'});
     side.Layout.Row = 1;
     side.Layout.Column = 1;
+    over = uiaxes(g);
+    over.Layout.Row = 1;
+    over.Layout.Column = 2;
     ax = uiaxes(g);
     ax.Layout.Row = 1;
-    ax.Layout.Column = 2;
+    ax.Layout.Column = 3;
     status = uilabel(g, 'Text', '');
     status.Layout.Row = 2;
-    status.Layout.Column = [1 2];
+    status.Layout.Column = [1 3];
 
     uilabel(side, 'Text', 'Scorer');
     scorer = uieditfield(side, 'Value', S.scorer);
     regionsLabel = uilabel(side, 'Text', 'Regions (scored completely)', 'FontWeight', 'bold');
     regionsLabel.Layout.Column = [1 2];
-    regionList = uilistbox(side, 'Items', {});
+    regionList = uilistbox(side, 'Items', {}, 'ValueChangedFcn', @(~, ~) goToRegion());
     regionList.Layout.Row = [4 8];
     regionList.Layout.Column = [1 2];
     uibutton(side, 'Text', 'Add region', 'ButtonPushedFcn', @(~, ~) addRegion([]));
     uibutton(side, 'Text', 'Delete region', 'ButtonPushedFcn', @(~, ~) deleteRegion());
-    uibutton(side, 'Text', 'Go to region', 'ButtonPushedFcn', @(~, ~) goToRegion());
+    uibutton(side, 'Text', 'Show region', 'ButtonPushedFcn', @(~, ~) goToRegion());
     uibutton(side, 'Text', 'Whole crop', 'ButtonPushedFcn', @(~, ~) fit());
-    uilabel(side, 'Text', 'Click', 'FontWeight', 'bold');
-    clickMode = uidropdown(side, 'Items', {'lesion', 'uncertain', 'delete'});
+    uilabel(side, 'Text', 'Click (keys 1-5)', 'FontWeight', 'bold');
+    clickMode = uidropdown(side, 'Items', typeLabels, 'ItemsData', types);
     uibutton(side, 'Text', 'Outline', 'ButtonPushedFcn', @(~, ~) outline([]));
     uibutton(side, 'Text', 'Undo', 'ButtonPushedFcn', @(~, ~) undoLast());
     uibutton(side, 'Text', 'Save', 'ButtonPushedFcn', @(~, ~) saveScores(), 'FontWeight', 'bold');
     uibutton(side, 'Text', 'Close', 'ButtonPushedFcn', @(~, ~) closeTool());
-    counts = uilabel(side, 'Text', '', 'WordWrap', 'on');
-    counts.Layout.Row = [15 16];
+    counts = uilabel(side, 'Text', '', 'WordWrap', 'on', 'VerticalAlignment', 'top');
+    counts.Layout.Row = [15 17];
     counts.Layout.Column = [1 2];
 
+    hOver = imshow(crop, 'Parent', over);
+    hOver.ButtonDownFcn = @overviewClicked;
     him = imshow(crop, 'Parent', ax);
     him.ButtonDownFcn = @clicked;
-    disableDefaultInteractivity(ax);
-    ax.Toolbar.Visible = 'on';
+    title(over, 'Overview: click to move the detail view', 'FontSize', 10, 'FontWeight', 'normal');
+    title(ax, 'Detail: click to mark', 'FontSize', 10, 'FontWeight', 'normal');
+    for a = [over ax]
+        axis(a, 'off');
+        disableDefaultInteractivity(a);
+        a.Toolbar.Visible = 'on';
+    end
+    drawnow                                             % lay the window out before fitting
+    lesionAxesFill(over, [0.5 nc + 0.5], [0.5 nr + 0.5]);
+    w0 = min([nc, nr, 800]);
+    lesionAxesFill(ax, nc / 2 + [-1 1] * w0 / 2, nr / 2 + [-1 1] * w0 / 2);
+    setappdata(ax, 'lesionAxesFillAfter', @viewMoved);
     fig.CloseRequestFcn = @(~, ~) closeTool();
+    fig.KeyPressFcn = @keyPressed;
+    fig.AutoResizeChildren = 'off';                      % the grid still resizes
+    fig.SizeChangedFcn = @(~, ~) refitBoth();
+    % refit once the window has really been laid out (the first drawnow can
+    % still report the axes' default size)
+    t = timer('StartDelay', 0.5, 'TimerFcn', @(t, ~) refitOnce(t));
+    start(t);
     redraw();
-    say('Add a region, then click every lesion in it. Right-click = uncertain.');
+    say('Click the overview to move the detail view. Add region, then click every lesion in it (right-click = uncertain).');
 
-    tool = struct('addRegion', @addRegion, 'mark', @markAt, 'outline', @outline, ...
+    tool = struct('addRegion', @addRegion, 'mark', @markAt, 'outline', @outline, 'show', @showRegion, ...
         'save', @saveScores, 'scores', @() current(), 'close', @closeTool, 'figure', fig);
 
     % ---- actions ---------------------------------------------------------------------
     function addRegion(pos)
         if isempty(pos)
-            say('Draw the region (Esc cancels)');
-            roi = drawrectangle(ax, 'Color', 'y');
-            if ~isvalid(roi) || isempty(roi.Position), say('Cancelled'); return, end
-            pos = roi.Position;
-            delete(roi);
+            pos = drawShape(@drawrectangle, 'y', 'Draw the region in the detail view (Esc cancels)');
+            if isempty(pos), return, end
         end
         push();
         a = lesionScanToCrop([pos(1) pos(2)], p, true);
         b = lesionScanToCrop([pos(1) + pos(3), pos(2) + pos(4)], p, true);
         S.regions(end+1, :) = [a, b - a];
-        regionList.Value = {};
+        % healthy leaf / background points already inside now belong to it
+        for i = find(S.lesions.Region == 0)'
+            S.lesions.Region(i) = regionOf([S.lesions.X(i) S.lesions.Y(i)]);
+        end
         redraw();
+        regionList.Value = regionList.Items{end};
         say(sprintf('Region %d added: mark every lesion in it', size(S.regions, 1)));
     end
 
     function deleteRegion()
         k = selectedRegion();
         if isempty(k), return, end
-        n = nnz(S.lesions.Region == k);
+        inK = S.lesions.Region == k & ismember(S.lesions.Type, {'lesion', 'uncertain'});
+        n = nnz(inK);
         if n > 0
-            sel = uiconfirm(fig, sprintf('Region %d has %d marks. Delete it and its marks?', k, n), ...
+            sel = uiconfirm(fig, sprintf('Region %d has %d lesion marks. Delete it and those marks?', k, n), ...
                 'Delete region', 'Options', {'Delete', 'Cancel'}, 'DefaultOption', 2);
             if ~strcmp(sel, 'Delete'), return, end
         end
         push();
-        S.lesions(S.lesions.Region == k, :) = [];
+        S.lesions(inK, :) = [];
         S.regions(k, :) = [];
-        S.lesions.Region(S.lesions.Region > k) = S.lesions.Region(S.lesions.Region > k) - 1;
+        S.lesions.Region(S.lesions.Region == k) = 0;          % healthy leaf / background points stay
+        later = S.lesions.Region > k;
+        S.lesions.Region(later) = S.lesions.Region(later) - 1;
         redraw();
     end
 
     function goToRegion()
         k = selectedRegion();
-        if isempty(k), return, end
+        if ~isempty(k), showRegion(k); end
+    end
+
+    function showRegion(k)
         g2 = S.regions(k, :);
         a = lesionScanToCrop(g2(1:2), p);
         b = lesionScanToCrop(g2(1:2) + g2(3:4), p);
-        pad = 20;
-        ax.XLim = [a(1) - pad, b(1) + pad];
-        ax.YLim = [a(2) - pad, b(2) + pad];
+        pad = 0.05 * max(b - a) + 10;
+        lesionAxesFill(ax, [a(1) - pad, b(1) + pad], [a(2) - pad, b(2) + pad]);
+        if ~strcmp(regionList.Value, regionList.Items{k})
+            regionList.Value = regionList.Items{k};
+        end
+        viewMoved();
     end
 
     function fit()
-        ax.XLim = [0.5 size(crop, 2) + 0.5];
-        ax.YLim = [0.5 size(crop, 1) + 0.5];
+        lesionAxesFill(over, [0.5 nc + 0.5], [0.5 nr + 0.5]);
+    end
+
+    function overviewClicked(~, ev)
+        xy = ev.IntersectionPoint(1:2);
+        k = regionOf(lesionScanToCrop(xy, p, true));
+        if k > 0
+            showRegion(k);
+            return
+        end
+        half = [diff(ax.XLim) diff(ax.YLim)] / 2;
+        lesionAxesFill(ax, xy(1) + [-1 1] * half(1), xy(2) + [-1 1] * half(2));
+        viewMoved();
     end
 
     function clicked(~, ev)
@@ -161,6 +223,16 @@ function tool = lesionScoringTool(scanFile, varargin)
             type = 'uncertain';
         end
         markAt(xy, type);
+    end
+
+    function keyPressed(~, ev)
+        k = str2double(ev.Character);
+        if ~isnan(k) && k >= 1 && k <= numel(types)
+            clickMode.Value = types{k};
+            say(['Click: ' typeLabels{k}]);
+        elseif strcmp(ev.Key, 'z') && any(strcmp(ev.Modifier, 'control'))
+            undoLast();
+        end
     end
 
     function markAt(xy, type)
@@ -177,8 +249,8 @@ function tool = lesionScoringTool(scanFile, varargin)
             return
         end
         k = regionOf(xyScan);
-        if k == 0
-            say('Marks must be inside a region: add a region first');
+        if k == 0 && any(strcmp(type, {'lesion', 'uncertain'}))
+            say('Lesion marks must be inside a region: add a region first');
             return
         end
         push();
@@ -188,29 +260,26 @@ function tool = lesionScoringTool(scanFile, varargin)
 
     function outline(vertices)
         if isempty(vertices)
-            say('Draw round the lesion (Esc cancels)');
-            roi = drawfreehand(ax, 'Color', 'c');
-            if ~isvalid(roi) || isempty(roi.Position), say('Cancelled'); return, end
-            vertices = roi.Position;
-            delete(roi);
+            vertices = drawShape(@drawfreehand, 'c', 'Draw round the lesion in the detail view (Esc cancels)');
+            if isempty(vertices), return, end
         end
         vScan = lesionScanToCrop(vertices, p, true);
-        inside = inpolygon(S.lesions.X, S.lesions.Y, vScan(:, 1), vScan(:, 2));
-        push();
+        isLesion = ismember(S.lesions.Type, {'lesion', 'uncertain'});
+        inside = isLesion & inpolygon(S.lesions.X, S.lesions.Y, vScan(:, 1), vScan(:, 2));
+        c = mean(vScan, 1);
         if any(inside)
-            c = mean(vScan, 1);
+            push();
             idx = find(inside);
             [~, j] = min(hypot(S.lesions.X(idx) - c(1), S.lesions.Y(idx) - c(2)));
             S.lesions.Outline{idx(j)} = vScan;
         else
             % no mark inside: the outline makes one at its centre
-            c = mean(vScan, 1);
             k = regionOf(c);
             if k == 0
-                undo(end) = [];
                 say('The outline must be inside a region');
                 return
             end
+            push();
             S.lesions(end+1, :) = {c(1), c(2), k, 'lesion', {vScan}};
         end
         redraw();
@@ -241,6 +310,21 @@ function tool = lesionScoringTool(scanFile, varargin)
     end
 
     % ---- helpers ----------------------------------------------------------------------
+    function pos = drawShape(drawFcn, colour, msg)
+        % zoom and pan off first, or the drag zooms instead of drawing
+        zoom(fig, 'off');
+        pan(fig, 'off');
+        say(msg);
+        roi = drawFcn(ax, 'Color', colour);
+        pos = [];
+        if isvalid(roi) && ~isempty(roi.Position)
+            pos = roi.Position;
+        else
+            say('Cancelled');
+        end
+        if isvalid(roi), delete(roi); end
+    end
+
     function push()
         undo{end+1} = S;
         if numel(undo) > 50, undo(1) = []; end
@@ -262,39 +346,85 @@ function tool = lesionScoringTool(scanFile, varargin)
         end
     end
 
+    function refitOnce(t)
+        stop(t);
+        delete(t);
+        if isvalid(fig), refitBoth(); end
+    end
+
+    function refitBoth()
+        lesionAxesFill(over);
+        lesionAxesFill(ax);
+        viewMoved();
+    end
+
+    function viewMoved()
+        % the detail view's extent, drawn on the overview
+        if ~isvalid(over), return, end
+        delete(findobj(over, 'Tag', 'detailExtent'));
+        x = ax.XLim;
+        y = ax.YLim;
+        line(over, x([1 2 2 1 1]), y([1 1 2 2 1]), 'Color', 'w', 'LineStyle', '--', ...
+            'LineWidth', 1, 'Tag', 'detailExtent', 'PickableParts', 'none');
+    end
+
     function redraw()
-        delete(findobj(ax, 'Tag', 'score'));
-        hold(ax, 'on');
         items = cell(1, size(S.regions, 1));
         for k = 1:size(S.regions, 1)
-            g2 = S.regions(k, :);
-            a = lesionScanToCrop(g2(1:2), p);
-            b = lesionScanToCrop(g2(1:2) + g2(3:4), p);
-            plot(ax, [a(1) b(1) b(1) a(1) a(1)], [a(2) a(2) b(2) b(2) a(2)], 'y-', 'LineWidth', 1.5, ...
-                'Tag', 'score', 'HitTest', 'off');
-            text(ax, a(1) + 5, a(2) + 15, sprintf('%d', k), 'Color', 'y', 'FontWeight', 'bold', ...
-                'Tag', 'score', 'HitTest', 'off');
             items{k} = sprintf('Region %d: %d lesions, %d uncertain', k, ...
                 nnz(S.lesions.Region == k & strcmp(S.lesions.Type, 'lesion')), ...
                 nnz(S.lesions.Region == k & strcmp(S.lesions.Type, 'uncertain')));
         end
+        k = selectedIndex();
         regionList.Items = items;
+        if ~isempty(k) && k <= numel(items)
+            regionList.Value = items{k};
+        end
+        drawMarks(over, 0.6);
+        drawMarks(ax, 1);
+        viewMoved();
+        n = @(t) nnz(strcmp(S.lesions.Type, t));
+        counts.Text = sprintf(['%d regions: %d lesions, %d uncertain, %d outlined\n' ...
+            '%d healthy leaf, %d background points'], size(S.regions, 1), n('lesion'), ...
+            n('uncertain'), nnz(~cellfun(@isempty, S.lesions.Outline)), n('leaf'), n('background'));
+    end
+
+    function k = selectedIndex()
+        k = [];
+        if ~isempty(regionList.Value)
+            k = find(strcmp(regionList.Items, regionList.Value), 1);
+        end
+    end
+
+    function drawMarks(a, scale)
+        % every overlay ignores clicks (PickableParts 'none'), so a click on
+        % a label or a mark still reaches the image underneath
+        delete(findobj(a, 'Tag', 'score'));
+        hold(a, 'on');
+        for k = 1:size(S.regions, 1)
+            g2 = S.regions(k, :);
+            b0 = lesionScanToCrop(g2(1:2), p);
+            b1 = lesionScanToCrop(g2(1:2) + g2(3:4), p);
+            plot(a, [b0(1) b1(1) b1(1) b0(1) b0(1)], [b0(2) b0(2) b1(2) b1(2) b0(2)], 'y-', ...
+                'LineWidth', 1.5, 'Tag', 'score', 'PickableParts', 'none');
+            text(a, b0(1), b0(2), sprintf('%d', k), 'Color', 'y', 'FontWeight', 'bold', ...
+                'VerticalAlignment', 'bottom', 'Clipping', 'on', 'Tag', 'score', 'PickableParts', 'none');
+        end
         if ~isempty(S.lesions)
             xy = lesionScanToCrop([S.lesions.X S.lesions.Y], p);
-            sure = strcmp(S.lesions.Type, 'lesion');
-            plot(ax, xy(sure, 1), xy(sure, 2), 'g+', 'MarkerSize', 10, 'LineWidth', 1.5, ...
-                'Tag', 'score', 'HitTest', 'off');
-            plot(ax, xy(~sure, 1), xy(~sure, 2), 'o', 'Color', [1 0.6 0], 'MarkerSize', 9, ...
-                'LineWidth', 1.5, 'Tag', 'score', 'HitTest', 'off');
+            for t = fieldnames(style)'
+                st = style.(t{1});
+                m = strcmp(S.lesions.Type, t{1});
+                if ~any(m), continue, end
+                plot(a, xy(m, 1), xy(m, 2), st{1}, 'Color', st{2}, 'MarkerSize', st{3} * scale, ...
+                    'LineWidth', 1.5, 'LineStyle', 'none', 'Tag', 'score', 'PickableParts', 'none');
+            end
             for k = find(~cellfun(@isempty, S.lesions.Outline))'
                 v = lesionScanToCrop(S.lesions.Outline{k}, p);
-                plot(ax, v([1:end 1], 1), v([1:end 1], 2), 'c-', 'Tag', 'score', 'HitTest', 'off');
+                plot(a, v([1:end 1], 1), v([1:end 1], 2), 'c-', 'Tag', 'score', 'PickableParts', 'none');
             end
         end
-        hold(ax, 'off');
-        counts.Text = sprintf('%d regions, %d lesions, %d uncertain, %d outlined', size(S.regions, 1), ...
-            nnz(strcmp(S.lesions.Type, 'lesion')), nnz(strcmp(S.lesions.Type, 'uncertain')), ...
-            nnz(~cellfun(@isempty, S.lesions.Outline)));
+        hold(a, 'off');
     end
 
     function say(msg)

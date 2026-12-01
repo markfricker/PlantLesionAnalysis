@@ -10,9 +10,10 @@ function scores = lesionScoresLoad(source)
 %     regions   N x 4 [x y w h]: areas scored completely - every lesion in
 %               them is marked, so detections there without a mark are
 %               false positives
-%     lesions   table: X, Y (mark), Region (row of regions), Type
-%               ('lesion' or 'uncertain'), Outline (cell: [] or M x 2
-%               vertices of the lesion's outline)
+%     lesions   table: X, Y (mark), Region (row of regions, 0 = none),
+%               Type ('lesion', 'uncertain', or 'leaf' / 'background' for
+%               points that are healthy leaf / not leaf), Outline (cell:
+%               [] or M x 2 vertices of the lesion's outline)
 %     scorer, modified, version
 %   Written by tools/lesionScoringTool (lesionScoresSave); compared with
 %   the pipeline by lesionScoreEvaluate.

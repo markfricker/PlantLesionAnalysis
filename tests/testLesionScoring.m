@@ -67,6 +67,15 @@ function testEvaluateWithTrueLesions(tc)
     tc.verifyEqual(sm.Marked, height(t));
     tc.verifyEqual(sm.TP + sm.FN, sm.Marked);
     tc.verifyGreaterThan(sm.Recall, 0.7, formattedDisplayText(pts(pts.Cause ~= "found", :)));
+    % healthy leaf / background spot checks: on a lesion, on the background
+    nb = height(s.lesions);
+    s.lesions(nb + 1, :) = {t.X(1), t.Y(1), 0, 'leaf', {[]}};
+    s.lesions(nb + 2, :) = {t.X(1), t.Y(1), 0, 'background', {[]}};
+    s.lesions(nb + 3, :) = {25, 35, 0, 'background', {[]}};       % crop corner: paper
+    [sm, pts] = lesionScoreEvaluate(r, p, s);
+    tc.verifyEqual(sm.Marked, height(t));                            % spot checks not counted as marks
+    tc.verifyEqual([sm.LeafPoints sm.BackgroundPoints], [1 2]);
+    tc.verifyEqual(pts.Cause(nb + (1:3))', ["in lesion" "on leaf" "ok"]);
     s.lesions = s.lesions([], :);
     sm0 = lesionScoreEvaluate(r, p, s);
     tc.verifyEqual(sm0.FP, sm0.Detected);
@@ -104,18 +113,42 @@ function testToolMarksAndSaves(tc)
     tool.mark([150 150], 'lesion');
     tool.mark([160 200], 'uncertain');
     tool.mark([500 800], 'lesion');                           % outside the region: ignored
+    tool.mark([500 700], 'leaf');                             % spot checks need no region
+    tool.mark([5 5], 'background');
     tool.outline([140 140; 160 140; 160 160; 140 160]);       % round the first mark
     s = tool.scores();
     tc.verifyEqual(size(s.regions), [1 4]);
-    tc.verifyEqual(height(s.lesions), 2);
-    tc.verifyEqual(s.lesions.Type, {'lesion'; 'uncertain'});
+    tc.verifyEqual(height(s.lesions), 4);
+    tc.verifyEqual(s.lesions.Type, {'lesion'; 'uncertain'; 'leaf'; 'background'});
+    tc.verifyEqual(s.lesions.Region, [1; 1; 0; 0]);
+    tool.show(1);                                             % detail view on the region
+    ax = findobj(tool.figure, 'Type', 'axes');
+    tc.verifyTrue(any(arrayfun(@(a) a.XLim(1) < 100 && a.XLim(2) > 300 && a.YLim(1) < 100 && a.YLim(2) > 400 && diff(a.YLim) < 500, ax)));
     tc.verifyNotEmpty(s.lesions.Outline{1});
     tc.verifyEqual(lesionScanToCrop([s.lesions.X(1) s.lesions.Y(1)], p), [150 150], 'AbsTol', 1e-9);
     tool.mark([152 151], 'delete');
-    tc.verifyEqual(height(tool.scores().lesions), 1);
+    tc.verifyEqual(height(tool.scores().lesions), 3);
     tool.save();
     tc.verifyTrue(isfile(fullfile(tc.TestData.folder, 'scan_scores.mat')));
     re = lesionScoresLoad(tc.TestData.scan);
-    tc.verifyEqual(height(re.lesions), 1);
+    tc.verifyEqual(height(re.lesions), 3);
     delete(fullfile(tc.TestData.folder, 'scan_scores.mat'));
+end
+
+function testAxesFill(tc)
+    % the view takes the shape of the axes box, so a zoom fills its width
+    fig = uifigure('Position', [100 100 900 500]);
+    tc.addTeardown(@() delete(fig));
+    g = uigridlayout(fig, [1 1]);
+    ax = uiaxes(g);
+    imshow(rand(900, 300), 'Parent', ax);
+    drawnow
+    lesionAxesFill(ax, [100 150], [400 450]);
+    drawnow
+    ax.Units = 'pixels';
+    box = ax.InnerPosition(3) / ax.InnerPosition(4);          % the plot box as drawn
+    tc.verifyEqual(diff(ax.XLim) / diff(ax.YLim), box, 'RelTol', 0.05);
+    tc.verifyGreaterThan(diff(ax.XLim), 1.5 * 50);            % a wide view, not a 50 px strip
+    tc.verifyEqual(diff(ax.YLim), 50, 'AbsTol', 1e-9);           % the taller side is kept
+    tc.verifyEqual(mean(ax.XLim), 125, 'AbsTol', 1e-9);          % centred
 end

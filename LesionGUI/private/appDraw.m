@@ -23,6 +23,9 @@ function pos = appDraw(app, shape, space, event, prompt)
     end
     appStatus(app, [prompt ' (Esc to cancel)']);
     ax = app.ViewAAxes;
+    % zoom and pan off first, or the drag zooms instead of drawing
+    zoom(app.MainScreen, 'off');
+    pan(app.MainScreen, 'off');
     switch shape
         case 'rectangle', roi = drawrectangle(ax, 'Color', 'y');
         case 'line',      roi = drawline(ax, 'Color', 'm');

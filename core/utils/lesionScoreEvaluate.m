@@ -22,13 +22,19 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
 %     FP  detections (centroid in a scored region) paired with no mark
 %   Marks of Type 'uncertain' are paired like the others but count neither
 %   way, and detections paired with them are not FPs.
+%   Points of Type 'leaf' (healthy leaf) and 'background' are spot checks,
+%   inside regions or not, and are not paired. points.Cause for them:
+%     leaf        'ok', 'in lesion' (a detection within Tolerance: a false
+%                 positive), 'not on leaf' (missed by the leaf mask)
+%     background  'ok', 'on leaf' (inside the leaf mask)
 %   For marked lesions with an outline, the outline is mapped too and
 %   compared with the paired detection: AreaRatio (detected / marked) and
 %   Dice overlap.
 %
 %   summary (one row): Regions, ScoredArea_mm2, Marked, Uncertain,
 %   Detected (in regions), TP, FP, FN, Precision, Recall, F1, FN by cause,
-%   Outlined, MedianAreaRatio, MeanDice.
+%   Outlined, MedianAreaRatio, MeanDice, LeafPoints, LeafInLesion,
+%   LeafNotOnLeaf, BackgroundPoints, BackgroundOnLeaf.
 %   points: one row per mark (scan and aligned coordinates, paired
 %   detection ID, distance, Cause, AreaRatio, Dice).
 %   falsePositives: the unpaired detections in scored regions (ID, X, Y in
@@ -65,6 +71,8 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
     % ---- candidate pairs within tolerance ------------------------------------------
     pairs = zeros(0, 3);                       % mark, detection, distance
     [dx, dy] = meshgrid(-ceil(tol):ceil(tol));
+    isMark = ismember(L.Type, {'lesion', 'uncertain'});
+    near = zeros(n, 1);                        % any detection within tol (leaf points)
     for i = 1:n
         if leafOf(i) == 0, continue, end
         c = round(xyA(i, :));
@@ -75,6 +83,10 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
         dist = hypot(xs - xyA(i, 1), ys - xyA(i, 2));
         keep = ids > 0 & dist <= tol;
         if ~any(keep), continue, end
+        if ~isMark(i)
+            near(i) = ids(find(keep, 1));
+            continue
+        end
         [u, ~, g] = unique(ids(keep));
         dmin = accumarray(g, dist(keep), [], @min);
         pairs = [pairs; repmat(i, numel(u), 1), u, dmin]; %#ok<AGROW>
@@ -96,7 +108,7 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
     certain = strcmp(L.Type, 'lesion');
     cause = repmat("", n, 1);
     cause(pairedDet > 0) = "found";
-    for i = find(pairedDet == 0)'
+    for i = find(pairedDet == 0 & isMark)'
         if leafOf(i) == 0
             cause(i) = "not on leaf";
             continue
@@ -110,6 +122,20 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
             cause(i) = "not detected";
         end
     end
+
+    % ---- healthy leaf and background points ------------------------------------------------
+    c = round(xyCrop);
+    onMask = false(n, 1);
+    okc = c(:, 1) >= 1 & c(:, 1) <= size(r.leafMask, 2) & c(:, 2) >= 1 & c(:, 2) <= size(r.leafMask, 1);
+    onMask(okc) = r.leafMask(sub2ind(size(r.leafMask), c(okc, 2), c(okc, 1)));
+    isLeaf = strcmp(L.Type, 'leaf');
+    isBack = strcmp(L.Type, 'background');
+    cause(isLeaf) = "ok";
+    cause(isLeaf & near > 0) = "in lesion";
+    cause(isLeaf & ~onMask) = "not on leaf";
+    cause(isBack) = "ok";
+    cause(isBack & onMask) = "on leaf";
+    pairedDet(isLeaf) = near(isLeaf);
 
     % ---- outlines: area ratio and Dice ---------------------------------------------------
     areaRatio = nan(n, 1);
@@ -145,13 +171,16 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
     recall = tp / max(1, tp + fn);
     f1 = 2 * precision * recall / max(eps, precision + recall);
     scanArea = sum(regions(:, 3) .* regions(:, 4));        % scan pixels (calibration is per scan pixel)
-    summary = table(size(regions, 1), scanArea * mm^2, nnz(certain), nnz(~certain), ...
+    summary = table(size(regions, 1), scanArea * mm^2, nnz(certain), nnz(strcmp(L.Type, 'uncertain')), ...
         nnz(inRegion), tp, fp, fn, precision, recall, f1, ...
         nnz(certain & cause == "not on leaf"), nnz(certain & cause == "outside analysis"), ...
         nnz(certain & cause == "merged"), nnz(certain & cause == "not detected"), ...
         nnz(hasOutline), median(areaRatio(certain & hasOutline), 'omitnan'), ...
         mean(dice(certain & hasOutline), 'omitnan'), ...
+        nnz(isLeaf), nnz(cause == "in lesion"), nnz(isLeaf & cause == "not on leaf"), ...
+        nnz(isBack), nnz(cause == "on leaf"), ...
         'VariableNames', {'Regions', 'ScoredArea_mm2', 'Marked', 'Uncertain', 'Detected', ...
         'TP', 'FP', 'FN', 'Precision', 'Recall', 'F1', 'FNNotOnLeaf', 'FNOutsideAnalysis', ...
-        'FNMerged', 'FNNotDetected', 'Outlined', 'MedianAreaRatio', 'MeanDice'});
+        'FNMerged', 'FNNotDetected', 'Outlined', 'MedianAreaRatio', 'MeanDice', ...
+        'LeafPoints', 'LeafInLesion', 'LeafNotOnLeaf', 'BackgroundPoints', 'BackgroundOnLeaf'});
 end

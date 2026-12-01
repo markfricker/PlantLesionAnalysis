@@ -172,8 +172,7 @@ function appAction(app, callback, event)
         case 'FitButtonPushed'
             for ax = [app.ViewAAxes app.ViewBAxes]
                 if ~isempty(ax.UserData)
-                    ax.XLim = [0.5 ax.UserData(2) + 0.5];
-                    ax.YLim = [0.5 ax.UserData(1) + 0.5];
+                    lesionAxesFill(ax, [0.5 ax.UserData(2) + 0.5], [0.5 ax.UserData(1) + 0.5]);
                 end
             end
 

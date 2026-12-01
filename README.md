@@ -16,7 +16,7 @@ an App Designer front end, with a schema-based parameter system.
 | `core/parameters` | `lesionParameterSchema` (factory defaults), `lesionParameterSchemaMeta` (option lists, bounds, tooltips), loading / saving / validation |
 | `core/run` | one function per processing step (`lesionCropRun`, `lesionSegmentRun`, ..., `lesionMeasureRun`); `lesionPipelineStep` (one step, used by the app), `lesionPipelineRun` (all steps), `lesionBatchRun` (a folder of scans) |
 | `core/dispatchers` | `lesionCriterionDispatcher` (leaf threshold criteria) |
-| `core/display`, `core/utils` | `lesionOverlayImage`; `lesionHistCounts`, `lesionSuggestCrop` |
+| `core/display`, `core/utils` | `lesionOverlayImage`, `lesionAxesFill` (a zoomed image view fills its axes); `lesionHistCounts`, `lesionSuggestCrop`, hand-score mapping and evaluation |
 | `utils` | `generateLesionApp.py` (one-off: created the first app files), `checkAppDesignerFormat.py` (from AnalyzER) |
 | `configs` | experiment parameter profiles (`.mat`, see `configs/README.md`) |
 | `legacy` | the GUIDE versions r3–r6 and their `ellipse.m` helper, unchanged; not on the project path |
@@ -104,9 +104,14 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
 ## Scoring lesions by hand
 
 Ground truth for Phase 4: `lesionScoringTool('<scan>.tiff')` (in `tools/`).
-Draw **regions** and mark **every** lesion inside each one (left-click;
-right-click = uncertain, counted neither way); optionally outline some lesions
-to check areas. Anything the analysis finds inside a region without a mark is a
+The window has an overview of the crop (click it to move the detail view, or
+onto a region) and a detail view where all marking is done. Draw **regions**
+and mark **every** lesion inside each one (left-click; right-click =
+uncertain, counted neither way); optionally outline some lesions to check
+areas. **Healthy leaf** and **background** points (click types 3 and 4, keys
+1-5 switch type) can go anywhere: they check for false positives and leaf
+segmentation errors outside the regions too, and are labelled examples for
+Phase 4. Drawing a region or outline switches the toolbar zoom / pan off. Anything the analysis finds inside a region without a mark is a
 false positive, so a region must be scored completely. A few regions of
 roughly 1-3 cm per scan, on healthy and diseased leaves and at each DPI, are
 enough to start; at 7 DPI a 2 x 3 cm region can hold 50 or more lesions.
@@ -116,8 +121,10 @@ small enough to keep in git.
 
 `debug/lesion_score_evaluation` runs the analysis on every scored scan and
 reports precision, recall and F1, why each missed lesion was missed (not on a
-leaf, outside the analysed area, merged with a neighbour, not detected) and,
-for outlined lesions, area ratio and Dice overlap. It is the yardstick for
+leaf, outside the analysed area, merged with a neighbour, not detected),
+for outlined lesions, area ratio and Dice overlap, and how many healthy leaf
+points fall in a detected lesion or off the leaf mask and how many
+background points fall on it. It is the yardstick for
 every Phase 4 change; `override` in the script tries parameter changes.
 
 Open with `openProject('PlantLesionAnalysis.prj')`. Developed on MATLAB R2026b
