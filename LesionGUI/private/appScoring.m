@@ -280,7 +280,7 @@ end
 
 function addRegion(app, pos)
     if ~isfield(app.r, 'crop') || ~ready(app), return, end
-    if isempty(pos)
+    if ~isnumeric(pos) || isempty(pos)               % a button click: draw it
         pos = drawShape(app, @drawrectangle, 'y', 'Draw the region in view B');
         if isempty(pos), return, end
     end
@@ -318,7 +318,7 @@ end
 
 function outline(app, vertices)
     if ~isfield(app.r, 'crop') || ~ready(app), return, end
-    if isempty(vertices)
+    if ~isnumeric(vertices) || isempty(vertices)     % a button click: draw it
         vertices = drawShape(app, @drawfreehand, 'c', 'Draw round the lesion in view B');
         if isempty(vertices), return, end
     end
