@@ -27,20 +27,47 @@
                         <Children>
                             <Panel name='ImageFilePanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 555 390 350]</Position>
+                                <Position>[10 530 390 375]</Position>
                                 <Title>'Image'</Title>
                                 <Children>
                                     <Button name='ImageFolderButton'>
                                         <ButtonPushedFcn>ImageFolderButtonPushed</ButtonPushedFcn>
                                         <FontSize>11</FontSize>
-                                        <Position>[10 300 80 23]</Position>
+                                        <Position>[10 325 80 23]</Position>
                                         <Text>'Folder...'</Text>
                                     </Button>
                                     <Label name='ImageFolderLabel'>
                                         <FontSize>11</FontSize>
-                                        <Position>[95 300 285 22]</Position>
+                                        <Position>[95 325 285 22]</Position>
                                         <Text>''</Text>
                                     </Label>
+                                    <CheckBox name='ImageExtTifCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 300 55 22]</Position>
+                                        <Text>'*.tif'</Text>
+                                        <Value>true</Value>
+                                        <ValueChangedFcn>ImageExtCheckBoxValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='ImageExtPngCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[70 300 60 22]</Position>
+                                        <Text>'*.png'</Text>
+                                        <Value>true</Value>
+                                        <ValueChangedFcn>ImageExtCheckBoxValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='ImageExtJpgCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[135 300 55 22]</Position>
+                                        <Text>'*.jpg'</Text>
+                                        <Value>true</Value>
+                                        <ValueChangedFcn>ImageExtCheckBoxValueChanged</ValueChangedFcn>
+                                    </CheckBox>
+                                    <CheckBox name='ImageExtAllCheckBox'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[195 300 185 22]</Position>
+                                        <Text>'All image types'</Text>
+                                        <ValueChangedFcn>ImageExtCheckBoxValueChanged</ValueChangedFcn>
+                                    </CheckBox>
                                     <Label name='ImageInFolderLabel'>
                                         <FontSize>11</FontSize>
                                         <Position>[10 275 170 22]</Position>
@@ -126,7 +153,7 @@
                             </Panel>
                             <Panel name='ParametersPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 405 390 140]</Position>
+                                <Position>[10 380 390 140]</Position>
                                 <Title>'Parameters'</Title>
                                 <Children>
                                     <Label name='ProfileLabel'>
@@ -178,7 +205,7 @@
                             </Panel>
                             <Panel name='CalibrationPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 265 390 130]</Position>
+                                <Position>[10 240 390 130]</Position>
                                 <Title>'Calibration'</Title>
                                 <Children>
                                     <CheckBox name='CalibrationUseCheckBox'>
@@ -220,7 +247,7 @@
                             </Panel>
                             <Panel name='BatchPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 125 390 130]</Position>
+                                <Position>[10 100 390 130]</Position>
                                 <Title>'Batch'</Title>
                                 <Children>
                                     <Label name='BatchNoteLabel'>

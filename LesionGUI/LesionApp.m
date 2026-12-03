@@ -58,6 +58,10 @@ classdef LesionApp < matlab.apps.App
         ImageInFolderListBox            matlab.ui.control.ListBox
         ImageSelectedLabel              matlab.ui.control.Label
         ImageInFolderLabel              matlab.ui.control.Label
+        ImageExtAllCheckBox             matlab.ui.control.CheckBox
+        ImageExtJpgCheckBox             matlab.ui.control.CheckBox
+        ImageExtPngCheckBox             matlab.ui.control.CheckBox
+        ImageExtTifCheckBox             matlab.ui.control.CheckBox
         ImageFolderLabel                matlab.ui.control.Label
         ImageFolderButton               matlab.ui.control.Button
         LeavesTab                       matlab.ui.container.Tab
@@ -231,6 +235,12 @@ classdef LesionApp < matlab.apps.App
         % Button pushed function: ImageFolderButton
         function ImageFolderButtonPushed(app, event)
             appAction(app, 'ImageFolderButtonPushed', event)
+        end
+
+        % Value changed function: ImageExtAllCheckBox, ImageExtJpgCheckBox, 
+        % ...and 2 other components
+        function ImageExtCheckBoxValueChanged(app, event)
+            appAction(app, 'ImageExtCheckBoxValueChanged', event)
         end
 
         % Button pushed function: ImageAddButton

@@ -127,6 +127,20 @@ function testParametersSavedForScanAndBatch(tc)
     tc.verifyEqual(app.ImageInFolderListBox.Items, {'scan1.png', 'scan2.png'});
     tc.verifyEqual(app.ImageSelectedListBox.Items, {'scan1.png'});
     tc.verifyEqual(app.ImageSelectedListBox.Value, tc.TestData.image);
+    % file types: without *.png the folder lists no scans; *.tif comes back
+    % when nothing is ticked
+    app.ImageExtPngCheckBox.Value = false;
+    app.ImageExtCheckBoxValueChanged([]);
+    tc.verifyEmpty(app.ImageInFolderListBox.Items);
+    [app.ImageExtTifCheckBox.Value, app.ImageExtJpgCheckBox.Value] = deal(false);
+    app.ImageExtCheckBoxValueChanged([]);
+    tc.verifyTrue(app.ImageExtTifCheckBox.Value);
+    app.ImageExtAllCheckBox.Value = true;
+    app.ImageExtCheckBoxValueChanged([]);
+    tc.verifyEqual(app.ImageInFolderListBox.Items, {'scan1.png', 'scan2.png'});
+    app.ImageExtAllCheckBox.Value = false;
+    app.ImageExtPngCheckBox.Value = true;
+    app.ImageExtCheckBoxValueChanged([]);
     app.ImageRemoveAllButtonPushed([]);
     app.ImageAddButtonPushed({'scan2.png'});
     tc.verifyEqual(app.ImageSelectedListBox.Items, {'scan2.png'});

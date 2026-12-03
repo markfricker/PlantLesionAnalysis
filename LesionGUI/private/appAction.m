@@ -20,6 +20,8 @@ function appAction(app, callback, event)
             appRunTo(app, 'lesions');
         case 'ImageFolderButtonPushed'
             appImageList(app, 'folder', event);
+        case 'ImageExtCheckBoxValueChanged'
+            appImageList(app, 'types', event);
         case 'ImageAddButtonPushed'
             appImageList(app, 'add', event);
         case 'ImageAddAllButtonPushed'

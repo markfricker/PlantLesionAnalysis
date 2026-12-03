@@ -5,6 +5,7 @@ function appImageList(app, what, event)
 %   appImageList(app, what, event), what:
 %     'folder'     choose a folder (event: its path, for scripting) and list
 %                  its scans in 'In folder'
+%     'types'      a file type tick box changed: list the folder again
 %     'add'        add the highlighted 'In folder' scans to Selected (event:
 %                  a cell array of file names or paths, for scripting)
 %     'addAll'     add every 'In folder' scan
@@ -14,9 +15,11 @@ function appImageList(app, what, event)
 %     'loaded'     after a scan is loaded (event: its file): add it to
 %                  Selected and highlight it
 %   Lists show file names; their ItemsData are the full paths. Scans are
-%   the folder's .tif/.tiff/.png/.jpg/.jpeg files (not subfolders), but
-%   not images the app or the batch write (*_overlay, *_leafmask,
-%   *_lesionmask).
+%   the folder's files (not subfolders) of the ticked types: *.tif (and
+%   .tiff), *.png, *.jpg (and .jpeg), or with 'All image types' every
+%   format imread reads (imformats); never images the app or the batch
+%   write (*_overlay, *_leafmask, *_lesionmask). With no type ticked,
+%   *.tif is ticked again.
 
     in = app.ImageInFolderListBox;
     sel = app.ImageSelectedListBox;
@@ -32,12 +35,15 @@ function appImageList(app, what, event)
             app.state.imageFolder = d;
             app.ImageFolderLabel.Text = d;
             app.ImageFolderLabel.Tooltip = d;
-            files = scans(d);
-            [~, n, e] = cellfun(@fileparts, files, 'UniformOutput', false);
-            in.Items = strcat(n, e);
-            in.ItemsData = files;
-            in.Value = {};
-            appStatus(app, sprintf('%d scans in %s', numel(files), d));
+            list(app);
+        case 'types'
+            if ~any([app.ImageExtTifCheckBox.Value, app.ImageExtPngCheckBox.Value, ...
+                    app.ImageExtJpgCheckBox.Value, app.ImageExtAllCheckBox.Value])
+                app.ImageExtTifCheckBox.Value = true;
+            end
+            if ~isempty(app.state.imageFolder)
+                list(app);
+            end
         case 'add'
             files = in.Value;
             if iscell(event) && ~isempty(event)
@@ -72,6 +78,31 @@ function appImageList(app, what, event)
     end
 end
 
+function list(app)
+% the folder's scans of the ticked types, in 'In folder'
+    in = app.ImageInFolderListBox;
+    d = app.state.imageFolder;
+    files = scans(d, types(app));
+    [~, n, e] = cellfun(@fileparts, files, 'UniformOutput', false);
+    in.Items = strcat(n, e);
+    in.ItemsData = files;
+    in.Value = {};
+    appStatus(app, sprintf('%d scans in %s', numel(files), d));
+end
+
+function ext = types(app)
+% extensions (lower case, with the dot) of the ticked file types
+    if app.ImageExtAllCheckBox.Value
+        f = imformats;
+        ext = strcat('.', [f.ext]);
+        return
+    end
+    ext = {};
+    if app.ImageExtTifCheckBox.Value, ext = [ext, {'.tif', '.tiff'}]; end
+    if app.ImageExtPngCheckBox.Value, ext = [ext, {'.png'}]; end
+    if app.ImageExtJpgCheckBox.Value, ext = [ext, {'.jpg', '.jpeg'}]; end
+end
+
 function addFiles(sel, files)
 % add files (full paths) not already in the Selected list, in order
     files = cellstr(files);
@@ -96,14 +127,12 @@ function f = pick(in, f)
     if ~isempty(k), f = in.ItemsData{k}; end
 end
 
-function files = scans(d)
-    files = {};
-    for e = {'*.tif', '*.tiff', '*.png', '*.jpg', '*.jpeg'}
-        l = dir(fullfile(d, e{1}));
-        files = [files, fullfile(d, {l.name})]; %#ok<AGROW>
-    end
-    files = unique(files);                       % *.tif also matches .tiff on Windows
-    [~, n] = cellfun(@fileparts, files, 'UniformOutput', false);
-    written = endsWith(n, {'_overlay', '_leafmask', '_lesionmask'}, 'IgnoreCase', true);
-    files = files(~written);
+function files = scans(d, ext)
+    l = dir(d);
+    l = l(~[l.isdir]);
+    files = fullfile(d, {l.name});
+    [~, n, e] = cellfun(@fileparts, files, 'UniformOutput', false);
+    keep = ismember(lower(e), ext) & ...
+        ~endsWith(n, {'_overlay', '_leafmask', '_lesionmask'}, 'IgnoreCase', true);
+    files = sort(files(keep));
 end

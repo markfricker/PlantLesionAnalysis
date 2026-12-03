@@ -31,7 +31,8 @@ troubleshooting).
 ## Running an analysis
 
 In the app: `openProject('PlantLesionAnalysis.prj'); LesionApp`. Work through
-the tabs: **1 File** (scans: Folder... lists a folder's scans, Add / Add all
+the tabs: **1 File** (scans: Folder... lists a folder's scans of the ticked
+file types, Add / Add all
 put them in the Selected list, a click there loads one, and Run batch runs
 them all, as in AnalyzER; profile, calibration), **2 Leaves**
 (crop, colour reference, shading, leaf segmentation, mask edits), **3 Lesions**
