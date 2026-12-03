@@ -51,3 +51,6 @@ debug/harness_logs/
 
 # Batch output written beside the scans (app or lesionBatchRun)
 tests/reference/images/**/results/
+
+# Build output (buildToolbox, buildStandalone)
+LesionGUI/release/
