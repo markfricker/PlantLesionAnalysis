@@ -8,6 +8,10 @@ The original GUIDE program (`legacy/Mgpathv1r6.m`, 2013–2017) is being
 rebuilt with the same layout as AnalyzER: processing in `core/` separate from
 an App Designer front end, with a schema-based parameter system.
 
+**New users:** start with the [user guide](docs/UserGuide.md) (scanning,
+a first analysis step by step, batch runs, the results columns,
+troubleshooting).
+
 ## Layout
 
 | Folder | Contents |
