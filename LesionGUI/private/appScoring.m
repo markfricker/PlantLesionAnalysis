@@ -54,7 +54,7 @@ function out = appScoring(app, what, event)
             refresh(app);
             app.ScoreSummaryTable.Data = table();
         case 'active'
-            out = isequal(app.WorkflowTabGroup.SelectedTab, app.ScoringTab);
+            out = isequal(app.WorkflowTabGroup.SelectedTab, app.GroundTruthTab);
         case 'enter'
             enter(app);
         case 'leave'

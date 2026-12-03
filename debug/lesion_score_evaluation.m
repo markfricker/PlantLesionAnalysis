@@ -1,6 +1,6 @@
 %LESION_SCORE_EVALUATION  Compare the analysis with every hand-scored scan.
 %
-% Finds every <scan>_scores.mat (the app's Scoring tab) under the
+% Finds every <scan>_scores.mat (the app's Ground Truth tab) under the
 % reference images, runs the analysis on each scan with its saved
 % parameters (profile + <scan>_parameters.mat) and compares the lesions
 % found with the hand scores (lesionScoreEvaluate). This is the yardstick
@@ -27,7 +27,7 @@ override  = struct();   % parameter changes to try on top of each scan's own, e.
 %% 2. Evaluate every scored scan
 files = dir(fullfile(imageDir, '**', '*_scores.mat'));
 if isempty(files)
-    error('No hand scores found under %s: score some scans in the app''s Scoring tab first.', imageDir);
+    error('No hand scores found under %s: score some scans in the app''s Ground Truth tab first.', imageDir);
 end
 summary = table();
 marks = table();

@@ -145,7 +145,7 @@ function appAction(app, callback, event)
         case 'WorkflowTabGroupSelectionChanged'
             if appScoring(app, 'active')
                 appScoring(app, 'enter');
-            elseif isequal(event, []) || ~isprop(event, 'OldValue') || isequal(event.OldValue, app.ScoringTab)
+            elseif isequal(event, []) || ~isprop(event, 'OldValue') || isequal(event.OldValue, app.GroundTruthTab)
                 appScoring(app, 'leave');
             end
         case {'ScoreAddRegionButtonPushed', 'ScoreDeleteRegionButtonPushed', 'ScoreShowRegionButtonPushed', ...

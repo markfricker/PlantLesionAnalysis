@@ -8,6 +8,10 @@ classdef LesionApp < matlab.apps.App
     % Properties that correspond to app components
     properties (Access = public)
         MainScreen                      matlab.ui.Figure
+        Panel_2                         matlab.ui.container.Panel
+        PlotAxes3                       matlab.ui.control.UIAxes
+        PlotAxes2                       matlab.ui.control.UIAxes
+        PlotAxes1                       matlab.ui.control.UIAxes
         ImagecontrolsPanel              matlab.ui.container.Panel
         BrightenSlider                  matlab.ui.control.Slider
         BrightenLabel                   matlab.ui.control.Label
@@ -163,7 +167,7 @@ classdef LesionApp < matlab.apps.App
         ResultsTable                    matlab.ui.control.Table
         ResultsCountLabel               matlab.ui.control.Label
         ResultsTableDropDown            matlab.ui.control.DropDown
-        ScoringTab                      matlab.ui.container.Tab
+        GroundTruthTab                  matlab.ui.container.Tab
         ScoreEvalPanel                  matlab.ui.container.Panel
         ScoreEvalLabel                  matlab.ui.control.Label
         ScoreSummaryTable               matlab.ui.control.Table
@@ -191,9 +195,7 @@ classdef LesionApp < matlab.apps.App
         ScoreFileLabel                  matlab.ui.control.Label
         ScoreScorerEditField            matlab.ui.control.EditField
         ScoreScorerLabel                matlab.ui.control.Label
-        PlotAxes3                       matlab.ui.control.UIAxes
-        PlotAxes2                       matlab.ui.control.UIAxes
-        PlotAxes1                       matlab.ui.control.UIAxes
+        Panel                           matlab.ui.container.Panel
         ViewBAxes                       matlab.ui.control.UIAxes
         ViewAAxes                       matlab.ui.control.UIAxes
     end

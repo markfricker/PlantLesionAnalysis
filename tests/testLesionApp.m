@@ -131,7 +131,7 @@ function testScoringTab(tc)
     app.LoadImageButtonPushed(tc.TestData.image);
     app.CropDrawButtonPushed([20 30 640 840]);
     app.ReferenceBackButtonPushed([5 5 30 30]);
-    app.WorkflowTabGroup.SelectedTab = app.ScoringTab;
+    app.WorkflowTabGroup.SelectedTab = app.GroundTruthTab;
     app.WorkflowTabGroupSelectionChanged([]);
     tc.verifyEqual({app.ViewADropDown.Value, app.ViewBDropDown.Value}, {'Crop', 'Crop'});
 

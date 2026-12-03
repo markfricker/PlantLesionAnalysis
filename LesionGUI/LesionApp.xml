@@ -5,36 +5,29 @@
         <Name>'Plant Lesion Analysis'</Name>
         <Position>[0 0 1600 960]</Position>
         <Children>
-            <UIAxes name='ViewAAxes'>
-                <FontSize>10</FontSize>
-                <Position>[430 391 580 560]</Position>
-            </UIAxes>
-            <UIAxes name='ViewBAxes'>
-                <FontSize>10</FontSize>
-                <Position>[1015 391 580 560]</Position>
-            </UIAxes>
-            <UIAxes name='PlotAxes1'>
-                <FontSize>10</FontSize>
-                <Position>[430 35 380 285]</Position>
-            </UIAxes>
-            <UIAxes name='PlotAxes2'>
-                <FontSize>10</FontSize>
-                <Position>[815 35 380 285]</Position>
-            </UIAxes>
-            <UIAxes name='PlotAxes3'>
-                <FontSize>10</FontSize>
-                <Position>[1200 35 390 285]</Position>
-            </UIAxes>
+            <Panel name='Panel'>
+                <Position>[422 391 1170 560]</Position>
+                <Children>
+                    <UIAxes name='ViewAAxes'>
+                        <FontSize>10</FontSize>
+                        <Position>[10 10 560 540]</Position>
+                    </UIAxes>
+                    <UIAxes name='ViewBAxes'>
+                        <FontSize>10</FontSize>
+                        <Position>[600 10 560 540]</Position>
+                    </UIAxes>
+                </Children>
+            </Panel>
             <TabGroup name='WorkflowTabGroup'>
-                <Position>[10 40 410 910]</Position>
+                <Position>[10 10 410 940]</Position>
                 <SelectionChangedFcn>WorkflowTabGroupSelectionChanged</SelectionChangedFcn>
                 <Children>
                     <Tab name='FileTab'>
-                        <Title>'1 File'</Title>
+                        <Title>'File'</Title>
                         <Children>
                             <Panel name='ImageFilePanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 745 390 130]</Position>
+                                <Position>[10 775 390 130]</Position>
                                 <Title>'Image'</Title>
                                 <Children>
                                     <Button name='LoadImageButton'>
@@ -74,7 +67,7 @@
                             </Panel>
                             <Panel name='ParametersPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 595 390 140]</Position>
+                                <Position>[10 625 390 140]</Position>
                                 <Title>'Parameters'</Title>
                                 <Children>
                                     <Label name='ProfileLabel'>
@@ -126,7 +119,7 @@
                             </Panel>
                             <Panel name='CalibrationPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 455 390 130]</Position>
+                                <Position>[10 485 390 130]</Position>
                                 <Title>'Calibration'</Title>
                                 <Children>
                                     <CheckBox name='CalibrationUseCheckBox'>
@@ -168,7 +161,7 @@
                             </Panel>
                             <Panel name='BatchPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 285 390 160]</Position>
+                                <Position>[10 315 390 160]</Position>
                                 <Title>'Batch'</Title>
                                 <Children>
                                     <Button name='BatchFolderButton'>
@@ -210,11 +203,11 @@
                         </Children>
                     </Tab>
                     <Tab name='LeavesTab'>
-                        <Title>'2 Leaves'</Title>
+                        <Title>'Leaves'</Title>
                         <Children>
                             <Panel name='CropPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 735 390 140]</Position>
+                                <Position>[10 765 390 140]</Position>
                                 <Title>'Crop'</Title>
                                 <Children>
                                     <Button name='CropDrawButton'>
@@ -281,7 +274,7 @@
                             </Panel>
                             <Panel name='ReferencePanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 565 390 160]</Position>
+                                <Position>[10 595 390 160]</Position>
                                 <Title>'Colour reference'</Title>
                                 <Children>
                                     <Button name='ReferenceBackButton'>
@@ -322,7 +315,7 @@
                             </Panel>
                             <Panel name='SegmentPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 380 390 175]</Position>
+                                <Position>[10 410 390 175]</Position>
                                 <Title>'Leaf segmentation'</Title>
                                 <Children>
                                     <Label name='SegmentUseLabel'>
@@ -464,7 +457,7 @@
                             </Panel>
                             <Panel name='EditPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 245 390 125]</Position>
+                                <Position>[10 275 390 125]</Position>
                                 <Title>'Edit leaf mask'</Title>
                                 <Children>
                                     <Button name='EditAddLineButton'>
@@ -529,11 +522,11 @@
                         </Children>
                     </Tab>
                     <Tab name='LesionsTab'>
-                        <Title>'3 Lesions'</Title>
+                        <Title>'Lesions'</Title>
                         <Children>
                             <Panel name='ColourPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 735 390 140]</Position>
+                                <Position>[10 765 390 140]</Position>
                                 <Title>'Leaf colour (hue)'</Title>
                                 <Children>
                                     <Label name='HueRangeLabel'>
@@ -615,7 +608,7 @@
                             </Panel>
                             <Panel name='ProcessPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 645 390 80]</Position>
+                                <Position>[10 675 390 80]</Position>
                                 <Title>'Pre-processing'</Title>
                                 <Children>
                                     <CheckBox name='AlignCheckBox'>
@@ -646,7 +639,7 @@
                             </Panel>
                             <Panel name='DetectPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 400 390 235]</Position>
+                                <Position>[10 430 390 235]</Position>
                                 <Title>'Lesion detection'</Title>
                                 <Children>
                                     <CheckBox name='HueUseCheckBox'>
@@ -760,25 +753,25 @@
                         </Children>
                     </Tab>
                     <Tab name='ResultsTab'>
-                        <Title>'4 Results'</Title>
+                        <Title>'Results'</Title>
                         <Children>
                             <DropDown name='ResultsTableDropDown'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 850 150 22]</Position>
+                                <Position>[10 880 150 22]</Position>
                                 <ValueChangedFcn>ResultsTableDropDownValueChanged</ValueChangedFcn>
                             </DropDown>
                             <Label name='ResultsCountLabel'>
                                 <FontSize>11</FontSize>
-                                <Position>[170 850 220 22]</Position>
+                                <Position>[170 880 220 22]</Position>
                                 <Text>''</Text>
                             </Label>
                             <Table name='ResultsTable'>
                                 <FontSize>10</FontSize>
-                                <Position>[10 365 390 475]</Position>
+                                <Position>[10 395 390 475]</Position>
                             </Table>
                             <Panel name='PlotPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 245 390 110]</Position>
+                                <Position>[10 275 390 110]</Position>
                                 <Title>'Plots'</Title>
                                 <Children>
                                     <Button name='PlotLeavesButton'>
@@ -822,7 +815,7 @@
                             </Panel>
                             <Panel name='ExportPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 125 390 110]</Position>
+                                <Position>[10 155 390 110]</Position>
                                 <Title>'Export'</Title>
                                 <Children>
                                     <Button name='ExportExcelButton'>
@@ -852,12 +845,12 @@
                             </Panel>
                         </Children>
                     </Tab>
-                    <Tab name='ScoringTab'>
-                        <Title>'5 Scoring'</Title>
+                    <Tab name='GroundTruthTab'>
+                        <Title>'Ground Truth'</Title>
                         <Children>
                             <Panel name='ScoreMarksPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 480 390 395]</Position>
+                                <Position>[10 510 390 395]</Position>
                                 <Title>'Hand scores'</Title>
                                 <Children>
                                     <Label name='ScoreScorerLabel'>
@@ -974,7 +967,7 @@
                             </Panel>
                             <Panel name='ScoreEvalPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 65 390 405]</Position>
+                                <Position>[10 95 390 405]</Position>
                                 <Title>'Compare with the analysis'</Title>
                                 <Children>
                                     <Label name='ScoreToleranceLabel'>
@@ -1020,34 +1013,36 @@
                 </Children>
             </TabGroup>
             <Label name='StatusLabel'>
-                <FontSize>11</FontSize>
-                <Position>[10 8 1580 22]</Position>
+                <BackgroundColor>[0.9608 0.9608 0.9608]</BackgroundColor>
+                <FontSize>14</FontSize>
+                <HorizontalAlignment>'center'</HorizontalAlignment>
+                <Position>[421 281 1170 30]</Position>
                 <Text>'Load an image to start'</Text>
             </Label>
             <Panel name='ImagecontrolsPanel'>
-                <Position>[422 311 1169 77]</Position>
+                <Position>[421 311 1170 80]</Position>
                 <Title>'Image controls'</Title>
                 <Children>
                     <DropDown name='ViewADropDown'>
                         <FontSize>11</FontSize>
-                        <Position>[25 28 200 22]</Position>
+                        <Position>[25 31 200 22]</Position>
                         <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
                     </DropDown>
                     <DropDown name='ViewALayerDropDown'>
                         <FontSize>11</FontSize>
-                        <Position>[230 28 90 22]</Position>
+                        <Position>[230 31 90 22]</Position>
                         <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
                     </DropDown>
                     <CheckBox name='OverlayCheckBox'>
                         <FontSize>11</FontSize>
-                        <Position>[330 28 75 22]</Position>
+                        <Position>[330 31 75 22]</Position>
                         <Text>'Outlines'</Text>
                         <Value>true</Value>
                         <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
                     </CheckBox>
                     <CheckBox name='LinkCheckBox'>
                         <FontSize>11</FontSize>
-                        <Position>[410 28 85 22]</Position>
+                        <Position>[410 31 85 22]</Position>
                         <Text>'Link views'</Text>
                         <Value>true</Value>
                         <ValueChangedFcn>LinkCheckBoxValueChanged</ValueChangedFcn>
@@ -1055,23 +1050,23 @@
                     <Button name='FitButton'>
                         <ButtonPushedFcn>FitButtonPushed</ButtonPushedFcn>
                         <FontSize>11</FontSize>
-                        <Position>[500 28 50 23]</Position>
+                        <Position>[500 31 50 23]</Position>
                         <Text>'Fit'</Text>
                     </Button>
                     <DropDown name='ViewBDropDown'>
                         <FontSize>11</FontSize>
-                        <Position>[610 28 200 22]</Position>
+                        <Position>[610 31 200 22]</Position>
                         <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
                     </DropDown>
                     <DropDown name='ViewBLayerDropDown'>
                         <FontSize>11</FontSize>
-                        <Position>[815 28 90 22]</Position>
+                        <Position>[815 31 90 22]</Position>
                         <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
                     </DropDown>
                     <Label name='BrightenLabel'>
                         <FontSize>11</FontSize>
                         <HorizontalAlignment>'right'</HorizontalAlignment>
-                        <Position>[915 28 55 22]</Position>
+                        <Position>[915 31 55 22]</Position>
                         <Text>'Brighten'</Text>
                     </Label>
                     <Slider name='BrightenSlider' label='BrightenLabel'>
@@ -1079,9 +1074,26 @@
                         <Limits>[0 3]</Limits>
                         <MajorTicks>[0 1 2 3]</MajorTicks>
                         <MinorTicks>[0 0.5 1 1.5 2 2.5 3]</MinorTicks>
-                        <Position>[980 39 160 3]</Position>
+                        <Position>[980 42 160 3]</Position>
                         <ValueChangedFcn>ViewDropDownValueChanged</ValueChangedFcn>
                     </Slider>
+                </Children>
+            </Panel>
+            <Panel name='Panel_2'>
+                <Position>[422 11 1170 270]</Position>
+                <Children>
+                    <UIAxes name='PlotAxes1'>
+                        <FontSize>10</FontSize>
+                        <Position>[10 10 360 250]</Position>
+                    </UIAxes>
+                    <UIAxes name='PlotAxes2'>
+                        <FontSize>10</FontSize>
+                        <Position>[400 10 360 250]</Position>
+                    </UIAxes>
+                    <UIAxes name='PlotAxes3'>
+                        <FontSize>10</FontSize>
+                        <Position>[780 10 360 250]</Position>
+                    </UIAxes>
                 </Children>
             </Panel>
         </Children>
@@ -1101,5 +1113,5 @@
         <AppId>f0fc6c9d-4e5e-46a9-a8b4-2c7449908c67</AppId>
     </InternalData>
     <!-- Thumbnail is used by file previewers. To change how the thumbnail is captured or stored, use the App Details dialog box in App Designer. -->
-    <Thumbnail autoCapture='true'>data:image/jpg;base64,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</Thumbnail>
+    <Thumbnail autoCapture='true'>data:image/jpg;base64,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</Thumbnail>
 </MATLABApp>

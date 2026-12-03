@@ -30,7 +30,7 @@ In the app: `openProject('PlantLesionAnalysis.prj'); LesionApp`. Work through
 the tabs: **1 File** (load a scan, profile, calibration, batch), **2 Leaves**
 (crop, colour reference, shading, leaf segmentation, mask edits), **3 Lesions**
 (leaf colour bands, alignment and vein removal, lesion detection), **4 Results**
-(tables, plots, export), **5 Scoring** (hand scores and comparison with the
+(tables, plots, export), **Ground Truth** (hand scores and comparison with the
 analysis, see below). Sizes are in mm from the dpi recorded in the scan
 (`file.main.calibration.source = 'dpi'`, the default); draw a line of known
 length instead for an image without one. "Save for scan"
@@ -115,7 +115,7 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
 
 ## Scoring lesions by hand
 
-Ground truth for Phase 4, in the app's **5 Scoring** tab (it replaces the
+Ground truth for Phase 4, in the app's **Ground Truth** tab (it replaces the
 standalone `lesionScoringTool`). While the tab is open, view A is an overview
 of the crop (click it to move the detail view, or onto a region) and view B
 the detail view where all marking is done. Draw **regions**
