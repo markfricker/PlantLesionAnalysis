@@ -76,6 +76,14 @@ function testOptionalToolsAndExport(tc)
 
     app.HueSampleButtonPushed([150 300 20 40; 300 400 10 10]);
     app.ProfileToolButtonPushed([200 450]);
+    % the profile samples the image view A shows: crop, or aligned leaves
+    for v = {'Crop', 'crop'; 'Overlay', 'cropAligned'}'
+        app.ViewADropDown.Value = v{1};
+        app.ProfileToolButtonPushed([200 450]);
+        half = round(app.p.lesion.detection.scale.max * 1.5);
+        im = findobj(app.PlotAxes1, 'Type', 'image');
+        tc.verifyEqual(im.CData, app.r.(v{2})(450 - half:450 + half, 200 - half:200 + half, :), v{1});
+    end
     for b = {'PlotLeavesButtonPushed', 'PlotLesionSizeButtonPushed', 'PlotLesionDarkButtonPushed', 'PlotHueButtonPushed'}
         app.(b{1})([]);
     end

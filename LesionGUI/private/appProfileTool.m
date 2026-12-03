@@ -5,7 +5,11 @@ function appProfileTool(app, event)
 %   across the leaf (along the row) and plot 3 down the leaf (along the
 %   column), to help choose the lesion scales and channels. Click again
 %   for another lesion; Esc ends.
-%   Scripting: pass an N x 2 list of points as event.
+%   The profiles come from the image view A shows: the crop and its HSV,
+%   or, on an aligned view (Aligned, Overlay, Lesion mask, ...), the
+%   aligned crop and HSV, so the point clicked is the point sampled.
+%   Scripting: pass an N x 2 list of points as event (in the space of
+%   view A's image).
 
     if ~(appHas(app, 'crop') || appRunTo(app, 'shading'))
         return
@@ -23,12 +27,13 @@ function appProfileTool(app, event)
             if isempty(pt), break, end
         end
         n = n + 1;
-        x = round(pt(1));
-        y = round(pt(2));
+        x = min(max(round(pt(1)), 1), nc);
+        y = min(max(round(pt(2)), 1), nr);
         rows = max(1, y - half):min(nr, y + half);
         cols = max(1, x - half):min(nc, x + half);
-        patch = app.r.crop(rows, cols, :);
-        hsv = app.r.hsv(rows, cols, :);
+        [rgb, hsvAll, where] = source(app);
+        patch = rgb(rows, cols, :);
+        hsv = hsvAll(rows, cols, :);
         cy = y - rows(1) + 1;
         cx = x - cols(1) + 1;
 
@@ -39,7 +44,7 @@ function appProfileTool(app, event)
         plot(ax(1), [1 numel(cols)], [cy cy], 'r:');
         plot(ax(1), [cx cx], [1 numel(rows)], 'b:');
         hold(ax(1), 'off');
-        title(ax(1), sprintf('Lesion at (%d, %d)', x, y), 'FontWeight', 'normal');
+        title(ax(1), sprintf('Lesion at (%d, %d), %s', x, y, where), 'FontWeight', 'normal');
         plot(ax(2), cols - x, squeeze(hsv(cy, :, :)));
         legend(ax(2), {'H', 'S', 'V'}, 'Location', 'best');
         xlabel(ax(2), 'pixels across the leaf (red line)');
@@ -49,4 +54,20 @@ function appProfileTool(app, event)
         drawnow
     end
     appStatus(app, sprintf('%d lesion profiles', n));
+end
+
+function [rgb, hsv, where] = source(app)
+% the images under view A: aligned or not (appViewCatalogue)
+    cat = appViewCatalogue(app);
+    k = find(strcmp({cat.name}, app.ViewADropDown.Value), 1);
+    r = app.r;
+    if ~isempty(k) && cat(k).aligned && isfield(r, 'cropAligned') && isfield(r, 'hsvAligned')
+        rgb = r.cropAligned;
+        hsv = r.hsvAligned;
+        where = 'aligned';
+    else
+        rgb = r.crop;
+        hsv = r.hsv;
+        where = 'crop';
+    end
 end
