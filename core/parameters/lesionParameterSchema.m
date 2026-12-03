@@ -41,6 +41,11 @@ s.file.main.calibration.lengthMm = 1;
 s.process.main.crop.roi = [];
 s.process.main.crop.subsampleUse = false;   % chk_subsample
 s.process.main.crop.subsampleKernel = 3;    % pop_kernel: median filter size; image shrinks by (kernel+1)/2
+% Not in r6: smooth the colour (Cb, Cr) of scans that went through JPEG
+% compression, whose colour is stored at reduced resolution in 8x8 blocks
+% and leaves small false lesions. Brightness (Y) is untouched.
+s.process.main.crop.colourSmoothUse = false;
+s.process.main.crop.colourSmoothSigma = 1.5; % Gaussian sigma, pixels of the loaded image
 
 % r6 colour calibration buttons (Back / Leaf / Lesion). Each rectangle
 % gives the mean and SD of R,G,B,H,S,V used by the 'bk - SD' / 'bk + SD'

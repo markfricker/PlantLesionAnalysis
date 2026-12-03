@@ -5,6 +5,13 @@ sparse set of parameter values that becomes the baseline for an experiment
 (for example rice vs barley, or a particular scanner set-up). Same format and
 layering as AnalyzER.
 
+## Profiles
+
+| Profile | Use |
+|---|---|
+| `scan800dpi.mat` | 800 dpi A4 scans: calibration 25.4 mm per 800 pixels |
+| `scan800dpi_jpeg.mat` | the same, plus colour smoothing (`process.main.crop.colourSmoothUse`) for scans that went through JPEG compression, such as the 2026 reference set |
+
 ## Format
 
 A `.mat` file containing a `parameterOverride` struct: a sparse nested struct

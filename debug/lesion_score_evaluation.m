@@ -18,7 +18,8 @@ root = char(proj.RootFolder);
 
 %% 1. Settings
 imageDir  = fullfile(root, 'tests', 'reference', 'images');
-profile   = fullfile(root, 'configs', 'scan800dpi.mat');
+profile   = fullfile(root, 'configs', 'scan800dpi.mat');   % r6 baseline
+% profile = fullfile(root, 'configs', 'scan800dpi_jpeg.mat');  % + colour smoothing (JPEG scans)
 tolerance = 5;          % pixels between a mark and a detected lesion
 override  = struct();   % parameter changes to try on top of each scan's own, e.g.
                         % override.lesion.detection.threshold.correlation = 0.1;

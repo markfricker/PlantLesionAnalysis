@@ -100,6 +100,13 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   the leaf MeanHue / MeanColour only (thread count changes summation order).
 - **Phase 4:** algorithm improvements, validated against hand-scored lesions
   (see "Scoring lesions by hand" below).
+  - The reference scans went through JPEG compression before being saved as
+    TIFF (8x8 blocks, colour at half resolution), which leaves tiny false
+    lesions. `process.main.crop.colourSmoothUse` (off by default; on in
+    `configs/scan800dpi_jpeg.mat`) smooths the colour, not the brightness,
+    of the crop. On the first scored scan it lifts F1 from 0.79 to 0.83
+    (precision 0.79 to 0.85, recall 0.79 to 0.82). New scans should be
+    saved without JPEG compression.
 
 ## Scoring lesions by hand
 

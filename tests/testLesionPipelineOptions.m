@@ -4,7 +4,9 @@ function tests = testLesionPipelineOptions
 %   - 'Keep', 'results' gives the same tables and masks as 'Keep', 'all';
 %   - reading only the crop region of a TIFF gives the same crop as
 %     reading the whole image;
-%   - r6's 'enhanced' image made on demand has the expected channels.
+%   - r6's 'enhanced' image made on demand has the expected channels;
+%   - colour smoothing (for JPEG scans) removes colour blocks, keeps
+%     brightness, and when off leaves the crop as r6 makes it.
 %   (Identity with r6 itself is tested by testLesionAgainstLegacy and
 %   testLesionReferenceScans.)
     tests = functiontests(localfunctions);
@@ -53,4 +55,33 @@ function testEnhancedOnDemand(tc)
     tc.verifyTrue(all(h(:) >= 0 & h(:) <= 1), 'H is 1 - stretched hue, in 0..1');
     tc.verifyTrue(all(v(:) >= 0 & v(:) <= 1), 'V is 1 - stretched value, in 0..1');
     tc.verifyEqual(h, 1 - lesionStretchChannel(r.hsvDeveined, 1, r.leafTable.MaxInt, p.leaf.colour.hueScale));
+end
+
+function testColourSmoothing(tc)
+    % JPEG-like 8x8 colour blocks are smoothed away; brightness is kept and
+    % the option off leaves the crop exactly as r6 makes it
+    p = tc.TestData.p;
+    im = tc.TestData.image;
+    ycc = double(rgb2ycbcr(im));
+    [nr, nc, ~] = size(im);
+    [cc, rr] = meshgrid(1:nc, 1:nr);
+    blocks = 6 * (2 * mod(floor(rr / 8) + floor(cc / 8), 2) - 1);   % +-6 checkerboard of 8x8 blocks
+    ycc(:, :, 2) = ycc(:, :, 2) + blocks;
+    noisy = ycbcr2rgb(uint8(ycc));
+    off = lesionPipelineRun(noisy, p, 'Until', 'crop');
+    plain = lesionCropRun(noisy, p.process.main.crop, false);
+    tc.verifyEqual(off.crop, plain, 'off: the crop is unchanged');
+    p.process.main.crop.colourSmoothUse = true;
+    on = lesionPipelineRun(noisy, p, 'Until', 'crop');
+    yOff = double(rgb2ycbcr(off.crop));
+    yOn = double(rgb2ycbcr(on.crop));
+    dY = abs(yOn(:, :, 1) - yOff(:, :, 1));
+    % brightness kept, except where the colour change hits the RGB gamut edge
+    tc.verifyLessThanOrEqual(quantile(dY(:), 0.999), 2, 'brightness kept');
+    tc.verifyLessThan(mean(dY(:)), 0.5, 'brightness kept');
+    edgeOff = mean(abs(diff(yOff(:, :, 2), 1, 2)), 'all');
+    edgeOn = mean(abs(diff(yOn(:, :, 2), 1, 2)), 'all');
+    tc.verifyLessThan(edgeOn, 0.5 * edgeOff, 'colour blocks smoothed');
+    r = lesionPipelineRun(noisy, p);                                % the rest of the pipeline runs
+    tc.verifyTrue(istable(r.lesionTable));
 end
