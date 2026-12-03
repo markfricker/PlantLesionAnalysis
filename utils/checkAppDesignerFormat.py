@@ -55,10 +55,11 @@ def children(el):
 
 fig = next(e for e in root.iter() if e.get('name') and e.find('Children') is not None)
 names = [fig.get('name')] + children(fig)
-# LesionApp addition (from App Designer's comparison report, 2026-11-30):
-# UIAxes are declared after every other component, in their own order.
-tagOf = {e.get('name'): e.tag for e in root.iter() if e.get('name')}
-names = [n for n in names if tagOf.get(n) != 'UIAxes'] + [n for n in names if tagOf.get(n) == 'UIAxes']
+# UIAxes follow the same depth-first order as everything else: App
+# Designer's own save (2026-12-03) declares PlotAxes1-3 right after their
+# panel, Panel_2. (An earlier 'UIAxes last' rule only held for ViewA/B,
+# whose panel is the figure's first child, so comes last; it moved the
+# plot axes and App Designer rejected the file, 2026-12-03 report.)
 fmt = lambda n: '        ' + n + ' ' * max(2, 32 - len(n)) + typeOf.get(n, '<undeclared>')
 expected = [fmt(n) for n in names]
 diffs = [(k, a, b) for k, (a, b) in enumerate(zip(written, expected)) if a != b]
@@ -128,7 +129,9 @@ for k, l in enumerate(L):
     first = '        % ' + kind + ': '
     shown = [cbNames[0]]
     for n in cbNames[1:]:
-        if len(first + ''.join(s + ', ' for s in shown) + n + ',') > 75:
+        # the name's ', ' counts, trailing space included (2026-12-03 report:
+        # '...ImageExtAllCheckBox, ImageExtJpgCheckBox, ' is 76, too long)
+        if len(first + ''.join(s + ', ' for s in shown) + n + ', ') > 75:
             break
         shown.append(n)
     rest = len(cbNames) - len(shown)

@@ -9,6 +9,9 @@ classdef LesionApp < matlab.apps.App
     properties (Access = public)
         MainScreen                      matlab.ui.Figure
         Panel_2                         matlab.ui.container.Panel
+        PlotAxes3                       matlab.ui.control.UIAxes
+        PlotAxes2                       matlab.ui.control.UIAxes
+        PlotAxes1                       matlab.ui.control.UIAxes
         ImagecontrolsPanel              matlab.ui.container.Panel
         BrightenSlider                  matlab.ui.control.Slider
         BrightenLabel                   matlab.ui.control.Label
@@ -205,9 +208,6 @@ classdef LesionApp < matlab.apps.App
         ScoreScorerEditField            matlab.ui.control.EditField
         ScoreScorerLabel                matlab.ui.control.Label
         Panel                           matlab.ui.container.Panel
-        PlotAxes3                       matlab.ui.control.UIAxes
-        PlotAxes2                       matlab.ui.control.UIAxes
-        PlotAxes1                       matlab.ui.control.UIAxes
         ViewBAxes                       matlab.ui.control.UIAxes
         ViewAAxes                       matlab.ui.control.UIAxes
     end
@@ -237,8 +237,8 @@ classdef LesionApp < matlab.apps.App
             appAction(app, 'ImageFolderButtonPushed', event)
         end
 
-        % Value changed function: ImageExtAllCheckBox, ImageExtJpgCheckBox, 
-        % ...and 2 other components
+        % Value changed function: ImageExtAllCheckBox, 
+        % ...and 3 other components
         function ImageExtCheckBoxValueChanged(app, event)
             appAction(app, 'ImageExtCheckBoxValueChanged', event)
         end
