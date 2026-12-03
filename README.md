@@ -118,10 +118,16 @@ of the crop (click it to move the detail view, or onto a region) and view B
 the detail view where all marking is done. Draw **regions**
 and mark **every** lesion inside each one (left-click; right-click =
 uncertain, counted neither way); optionally outline some lesions to check
-areas. **Healthy leaf** and **background** points (click types 3 and 4, keys
-1-5 switch type) can go anywhere: they check for false positives and leaf
-segmentation errors outside the regions too, and are labelled examples for
-Phase 4. Drawing a region or outline switches the toolbar zoom / pan off.
+areas. **Healthy leaf** and **background** are painted, Ilastik-style
+(click types 3 and 4, keys 1-5 switch type): press and drag to paint a stroke
+'Brush' scan pixels wide (a click paints a dot). Strokes can go anywhere and
+label many pixels quickly: every healthy leaf pixel inside a detected lesion
+or off the leaf mask, and every background pixel on the leaf mask, is
+counted, and they are labelled training data for Phase 4
+(`lesionScoreStrokePixels`). Shift+click removes the mark or stroke nearest
+the click, **Erase area** removes everything inside a rectangle (both undo
+with Ctrl+Z), and clicks in the corner where the axes toolbar appears are
+ignored. Drawing a region or outline switches the toolbar zoom / pan off.
 The tab does not show the analysis' lesions while you score. **Evaluate**
 then runs the analysis if needed and compares it with the scores (precision,
 recall, F1, why each miss was missed); **Show on views** marks found (green

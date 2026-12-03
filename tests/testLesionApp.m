@@ -139,13 +139,14 @@ function testScoringTab(tc)
     clickDetail(app, [150 150], 'lesion');
     clickDetail(app, [160 200], 'uncertain');
     clickDetail(app, [500 800], 'lesion');                       % outside the region: ignored
-    clickDetail(app, [500 700], 'leaf');                         % spot checks need no region
-    clickDetail(app, [5 5], 'background');
+    clickDetail(app, [500 700], 'leaf', 'Stroke', [500 700]);    % painted dots need no region
+    clickDetail(app, [5 5], 'background', 'Stroke', [5 5]);
     app.ScoreOutlineButtonPushed([140 140; 160 140; 160 160; 140 160]);   % round the first mark
     s = app.state.score.S;
     tc.verifyEqual(size(s.regions), [1 4]);
-    tc.verifyEqual(s.lesions.Type, {'lesion'; 'uncertain'; 'leaf'; 'background'});
-    tc.verifyEqual(s.lesions.Region, [1; 1; 0; 0]);
+    tc.verifyEqual(s.lesions.Type, {'lesion'; 'uncertain'});
+    tc.verifyEqual(s.lesions.Region, [1; 1]);
+    tc.verifyEqual(s.strokes.Type, {'leaf'; 'background'});
     tc.verifyNotEmpty(s.lesions.Outline{1});
     tc.verifyEqual(lesionScanToCrop([s.lesions.X(1) s.lesions.Y(1)], app.p), [150 150], 'AbsTol', 1e-9);
     tc.verifyNotEmpty(findobj(app.ViewBAxes, 'Tag', 'score'));    % marks drawn
@@ -161,9 +162,9 @@ function testScoringTab(tc)
 
     % delete, undo, delete
     clickDetail(app, [152 151], 'delete');
-    tc.verifyEqual(height(app.state.score.S.lesions), 3);
+    tc.verifyEqual(height(app.state.score.S.lesions), 1);
     app.ScoreUndoButtonPushed([]);
-    tc.verifyEqual(height(app.state.score.S.lesions), 4);
+    tc.verifyEqual(height(app.state.score.S.lesions), 2);
     clickDetail(app, [152 151], 'delete');
 
     app.ScoreSaveButtonPushed([]);
@@ -174,26 +175,48 @@ function testScoringTab(tc)
     app.ScoreEvaluateButtonPushed([]);
     tc.verifyTrue(ismember('lesions', app.state.done));
     tc.verifyEqual({app.ViewADropDown.Value, app.ViewBDropDown.Value}, {'Crop', 'Crop'});
-    tc.verifyEqual(height(app.ScoreSummaryTable.Data), 23);
+    tc.verifyEqual(height(app.ScoreSummaryTable.Data), 28);
     app.ScoreShowCheckBox.Value = true;
     app.ScoreShowCheckBoxValueChanged([]);
     tc.verifySubstring(app.ScoreEvalLabel.Text, 'found');
     clickDetail(app, [170 250], 'lesion');                       % a new mark: out of date
     tc.verifySubstring(app.ScoreEvalLabel.Text, 'Out of date');
 
+    % painted strokes, Shift+click delete, erase area
+    clickDetail(app, [400 500], 'leaf', 'Stroke', [400 500; 450 520; 500 560]);
+    clickDetail(app, [30 40], 'background', 'Stroke', [30 40]);          % a click: a dot
+    s = app.state.score.S;
+    tc.verifyEqual(s.strokes.Type(3:4), {'leaf'; 'background'});
+    tc.verifyEqual(s.strokes.Width(3:4), [15; 15]);
+    tc.verifyEqual(lesionScanToCrop(s.strokes.Points{3}, app.p), [400 500; 450 520; 500 560], 'AbsTol', 1e-9);
+    clickDetail(app, [31 41], 'lesion', 'SelectionType', 'extend');      % deletes the dot, not [5 5]
+    tc.verifyEqual(height(app.state.score.S.strokes), 3);
+    app.ScoreEraseButtonPushed([440 490 20 40]);                          % cuts the stroke at its middle vertex
+    s = app.state.score.S;
+    tc.verifyEqual(height(s.strokes), 4);
+    tc.verifyEqual(cellfun(@(v) size(v, 1), s.strokes.Points(3:4)), [1; 1]);
+    app.ScoreUndoButtonPushed([]);
+    tc.verifyEqual(height(app.state.score.S.strokes), 3);
+    app.ScoreEvaluateButtonPushed([]);
+    tc.verifyTrue(any(strcmp(app.ScoreSummaryTable.Data.Measure, 'Healthy leaf painted (px)')));
+    tc.verifyGreaterThan(app.state.score.eval.summary.LeafStrokePixels, 100);
+
     % saved scores come back with the scan; leaving the tab clears the marks
     app.LoadImageButtonPushed(tc.TestData.image);
-    tc.verifyEqual(height(app.state.score.S.lesions), 3);
+    tc.verifyEqual(height(app.state.score.S.lesions), 1);
+    tc.verifyEqual(height(app.state.score.S.strokes), 2);
     app.WorkflowTabGroup.SelectedTab = app.ResultsTab;
     app.WorkflowTabGroupSelectionChanged([]);
     tc.verifyEmpty(findobj(app.ViewBAxes, 'Tag', 'score'));
 end
 
-function clickDetail(app, xy, type)
-% a click on the detail view's image, as the scoring tab receives it
+function clickDetail(app, xy, type, varargin)
+% a click on the detail view's image, as the scoring tab receives it;
+% extra fields: 'Stroke' (the drag), 'SelectionType'
     app.ScoreClickDropDown.Value = type;
     h = findobj(app.ViewBAxes, 'Type', 'image');
-    h.ButtonDownFcn(h, struct('IntersectionPoint', [xy 0]));
+    ev = struct('IntersectionPoint', [xy 0], varargin{:});
+    h.ButtonDownFcn(h, ev);
 end
 
 function deleteIfThere(f)

@@ -1,6 +1,6 @@
-function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, varargin)
+function [summary, points, falsePositives, strokePixels] = lesionScoreEvaluate(r, p, scores, varargin)
 %LESIONSCOREEVALUATE  Compare detected lesions with hand scores.
-%   [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores)
+%   [summary, points, falsePositives, strokePixels] = lesionScoreEvaluate(r, p, scores)
 %     r       lesionPipelineRun results (needs leafMask, leafStatsOriginal,
 %             analysisMask, lesionMask, lesionTable; run with 'Keep', 'all')
 %     p       the parameters r was made with
@@ -27,6 +27,9 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
 %     leaf        'ok', 'in lesion' (a detection within Tolerance: a false
 %                 positive), 'not on leaf' (missed by the leaf mask)
 %     background  'ok', 'on leaf' (inside the leaf mask)
+%   Painted strokes (scores.strokes, lesionScoreStrokePixels) are checked
+%   pixel by pixel: healthy leaf pixels inside a detected lesion (exactly,
+%   no tolerance) or off the leaf mask, background pixels on the leaf mask.
 %   For marked lesions with an outline, the outline is mapped too and
 %   compared with the paired detection: AreaRatio (detected / marked) and
 %   Dice overlap.
@@ -34,11 +37,15 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
 %   summary (one row): Regions, ScoredArea_mm2, Marked, Uncertain,
 %   Detected (in regions), TP, FP, FN, Precision, Recall, F1, FN by cause,
 %   Outlined, MedianAreaRatio, MeanDice, LeafPoints, LeafInLesion,
-%   LeafNotOnLeaf, BackgroundPoints, BackgroundOnLeaf.
+%   LeafNotOnLeaf, BackgroundPoints, BackgroundOnLeaf, LeafStrokePixels,
+%   LeafStrokeInLesion, LeafStrokeOffLeaf, BackgroundStrokePixels,
+%   BackgroundStrokeOnLeaf (pixel counts, crop pixels).
 %   points: one row per mark (scan and aligned coordinates, paired
 %   detection ID, distance, Cause, AreaRatio, Dice).
 %   falsePositives: the unpaired detections in scored regions (ID, X, Y in
 %   aligned and scan coordinates, Area).
+%   strokePixels: one row per painted pixel: X, Y (crop), Type, Stroke
+%   (row of scores.strokes), OnLeaf (leaf mask), InLesion (detected).
 
     o = inputParser;
     o.addParameter('Tolerance', 5);
@@ -137,6 +144,23 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
     cause(isBack & onMask) = "on leaf";
     pairedDet(isLeaf) = near(isLeaf);
 
+    % ---- painted strokes, pixel by pixel --------------------------------------------------------
+    [sxy, stype, sk] = lesionScoreStrokePixels(scores, p, size(r.leafMask));
+    sOnLeaf = r.leafMask(sub2ind(size(r.leafMask), sxy(:, 2), sxy(:, 1)));
+    sInLesion = false(size(sOnLeaf));
+    if any(sOnLeaf)
+        [sa, sleaf] = lesionAlignPoints(sxy(sOnLeaf, :), r, p, 'forward');
+        sa = round(sa);
+        ok = sleaf > 0 & sa(:, 1) >= 1 & sa(:, 1) <= nc & sa(:, 2) >= 1 & sa(:, 2) <= nr;
+        hit = false(size(sleaf));
+        hit(ok) = lab(sub2ind([nr nc], sa(ok, 2), sa(ok, 1))) > 0;
+        sInLesion(sOnLeaf) = hit;
+    end
+    strokePixels = table(sxy(:, 1), sxy(:, 2), stype, sk, sOnLeaf, sInLesion, ...
+        'VariableNames', {'X', 'Y', 'Type', 'Stroke', 'OnLeaf', 'InLesion'});
+    sLeaf = stype == "leaf";
+    sBack = stype == "background";
+
     % ---- outlines: area ratio and Dice ---------------------------------------------------
     areaRatio = nan(n, 1);
     dice = nan(n, 1);
@@ -179,8 +203,11 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
         mean(dice(certain & hasOutline), 'omitnan'), ...
         nnz(isLeaf), nnz(cause == "in lesion"), nnz(isLeaf & cause == "not on leaf"), ...
         nnz(isBack), nnz(cause == "on leaf"), ...
+        nnz(sLeaf), nnz(sLeaf & sInLesion), nnz(sLeaf & ~sOnLeaf), nnz(sBack), nnz(sBack & sOnLeaf), ...
         'VariableNames', {'Regions', 'ScoredArea_mm2', 'Marked', 'Uncertain', 'Detected', ...
         'TP', 'FP', 'FN', 'Precision', 'Recall', 'F1', 'FNNotOnLeaf', 'FNOutsideAnalysis', ...
         'FNMerged', 'FNNotDetected', 'Outlined', 'MedianAreaRatio', 'MeanDice', ...
-        'LeafPoints', 'LeafInLesion', 'LeafNotOnLeaf', 'BackgroundPoints', 'BackgroundOnLeaf'});
+        'LeafPoints', 'LeafInLesion', 'LeafNotOnLeaf', 'BackgroundPoints', 'BackgroundOnLeaf', ...
+        'LeafStrokePixels', 'LeafStrokeInLesion', 'LeafStrokeOffLeaf', 'BackgroundStrokePixels', ...
+        'BackgroundStrokeOnLeaf'});
 end

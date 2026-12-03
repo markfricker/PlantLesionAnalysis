@@ -13,10 +13,15 @@ function out = appScoring(app, what, event)
 %        there without a mark counts as a false positive.
 %     2. With 'Click' set to 'lesion', click the centre of each lesion in
 %        the region. Right-click (or 'uncertain') marks one you are not
-%        sure of: it counts neither as found nor as missed. 'healthy leaf'
-%        and 'background' mark points that are NOT lesions, anywhere (no
-%        region needed). 'delete' removes the mark nearest the click. Keys
-%        1-5 choose the click type; Ctrl+Z undoes.
+%        sure of: it counts neither as found nor as missed.
+%        With 'healthy leaf' or 'background', press and drag to paint a
+%        stroke 'Brush' scan pixels wide over areas that are NOT lesions,
+%        anywhere (no region needed); a click paints a dot. Every painted
+%        pixel is labelled (lesionScoreStrokePixels).
+%        Shift+click (or 'delete') removes the mark or stroke nearest the
+%        click; 'Erase area' removes everything inside a rectangle. Keys
+%        1-5 choose the click type; Ctrl+Z undoes. Clicks in the corner
+%        where the axes toolbar appears are ignored.
 %     3. Optionally 'Outline' a few lesions to check lesion areas.
 %     4. 'Save' writes <scan name>_scores.mat beside the scan, in scan
 %        pixel coordinates (valid if the crop changes). Saved scores are
@@ -26,14 +31,16 @@ function out = appScoring(app, what, event)
 %   needed) and compares it with the scores (lesionScoreEvaluate); 'Show
 %   on views' draws the comparison: found (green circle), missed (red
 %   circle), false positives (magenta diamond), failed healthy leaf /
-%   background checks (red square).
+%   background checks (red square; red dots for painted pixels).
 %
 %   Actions: 'load' (new scan), 'enter' / 'leave' (tab opened / left),
 %   'views' (after appView), 'key', 'confirmDiscard' (returns false to
 %   cancel), and the Score* buttons. Scripting (tests): the buttons take
 %   their drawing as event ([x y w h] region, N x 2 outline, in crop
 %   pixels); a mark is placed by calling view B's image ButtonDownFcn with
-%   struct('IntersectionPoint', [x y 0]).
+%   struct('IntersectionPoint', [x y 0]), a stroke by adding a field
+%   'Stroke' (N x 2 crop pixels) in place of the drag, and Shift+click by
+%   a field 'SelectionType', 'extend'.
 
     out = true;
     if nargin < 3, event = []; end
@@ -75,6 +82,8 @@ function out = appScoring(app, what, event)
             end
         case 'ScoreOutlineButtonPushed'
             outline(app, event);
+        case 'ScoreEraseButtonPushed'
+            eraseArea(app, event);
         case 'ScoreUndoButtonPushed'
             undoLast(app);
         case 'ScoreSaveButtonPushed'
@@ -179,6 +188,21 @@ function drawMarks(app, ax, scale)
         text(ax, b0(1), b0(2), sprintf('%d', k), 'Color', 'y', 'FontWeight', 'bold', ...
             'VerticalAlignment', 'bottom', 'Clipping', 'on', tagged{:});
     end
+    % painted strokes: their true width at any zoom
+    colours = struct('leaf', [1 0 1], 'background', [0.2 0.5 1]);
+    step = cropStep(p);
+    for k = 1:height(S.strokes)
+        v = lesionScanToCrop(S.strokes.Points{k}, p);
+        w = S.strokes.Width(k) / step;
+        if size(v, 1) == 1
+            ps = nsidedpoly(24, 'Center', v, 'Radius', w / 2);
+        else
+            ps = polybuffer(v, 'lines', w / 2);
+        end
+        pg = plot(ax, ps, 'FaceColor', colours.(S.strokes.Type{k}), 'FaceAlpha', 0.35, ...
+            'EdgeColor', 'none');
+        set(pg, tagged{:});
+    end
     if ~isempty(S.lesions)
         xy = lesionScanToCrop([S.lesions.X S.lesions.Y], p);
         for t = fieldnames(style)'
@@ -204,6 +228,11 @@ function drawMarks(app, ax, scale)
         mk(isLesion & P.Cause == "found", 'o', [0 1 0], 16);
         mk(isLesion & P.Cause ~= "found", 'o', [1 0 0], 16);
         mk(ismember(P.Type, ["leaf" "background"]) & P.Cause ~= "ok", 's', [1 0 0], 16);
+        SP = e.strokes;
+        bad = (SP.Type == "leaf" & (SP.InLesion | ~SP.OnLeaf)) | (SP.Type == "background" & SP.OnLeaf);
+        if any(bad)
+            plot(ax, SP.X(bad), SP.Y(bad), '.', 'Color', [1 0 0], 'MarkerSize', 4, tagged{:});
+        end
         F = e.fp;
         if ~isempty(F)
             xy = lesionScanToCrop([F.ScanX F.ScanY], p);
@@ -230,11 +259,57 @@ function overviewClicked(app, ev)
 end
 
 function detailClicked(app, ev)
+    xy = ev.IntersectionPoint(1:2);
+    if nearToolbar(app.ViewBAxes, xy)
+        appStatus(app, 'Click ignored: too close to the axes toolbar');
+        return
+    end
+    sel = app.MainScreen.SelectionType;
+    if isstruct(ev) && isfield(ev, 'SelectionType'), sel = ev.SelectionType; end
     type = app.ScoreClickDropDown.Value;
-    if strcmp(app.MainScreen.SelectionType, 'alt') && ~strcmp(type, 'delete')
+    if strcmp(sel, 'extend')                         % Shift+click
+        type = 'delete';
+    elseif strcmp(sel, 'alt') && ~strcmp(type, 'delete')
         type = 'uncertain';
     end
-    markAt(app, ev.IntersectionPoint(1:2), type);
+    if any(strcmp(type, {'leaf', 'background'}))
+        if isstruct(ev) && isfield(ev, 'Stroke')
+            v = ev.Stroke;                           % scripting: the stroke drawn
+        else
+            v = paint(app, xy, type);
+        end
+        addStroke(app, v, type);
+    else
+        markAt(app, xy, type);
+    end
+end
+
+function tf = nearToolbar(ax, xy)
+% the axes toolbar appears in the top-right corner of the plot box, over
+% the image: a click there was most likely meant for the toolbar
+    u = ax.Units;
+    ax.Units = 'pixels';
+    box = ax.InnerPosition;
+    ax.Units = u;
+    fromRight = (ax.XLim(2) - xy(1)) / diff(ax.XLim) * box(3);
+    fromTop = (xy(2) - ax.YLim(1)) / diff(ax.YLim) * box(4);    % image axes: y down
+    tf = fromRight < 140 && fromTop < 35;
+end
+
+function v = paint(app, xy, type)
+% follow the mouse from the press until release, as an open freehand line
+    colours = struct('leaf', [1 0 1], 'background', [0.2 0.5 1]);
+    zoom(app.MainScreen, 'off');
+    pan(app.MainScreen, 'off');
+    roi = images.roi.Freehand(app.ViewBAxes, 'Closed', false, 'Color', colours.(type), ...
+        'LineWidth', 3, 'FaceAlpha', 0, 'Deletable', false);
+    beginDrawingFromPoint(roi, xy);
+    v = [];
+    if isvalid(roi)
+        v = roi.Position;
+        delete(roi);
+    end
+    if isempty(v), v = xy; end                       % a click without a drag: a dot
 end
 
 function key(app, ev)
@@ -259,14 +334,7 @@ function markAt(app, xy, type)
     S = app.state.score.S;
     xyScan = lesionScanToCrop(xy, app.p, true);
     if strcmp(type, 'delete')
-        if isempty(S.lesions), return, end
-        [dm, k] = min(hypot(S.lesions.X - xyScan(1), S.lesions.Y - xyScan(2)));
-        if dm > 30
-            appStatus(app, 'No mark near the click');
-            return
-        end
-        S.lesions(k, :) = [];
-        commit(app, S);
+        deleteNearest(app, xy);
         return
     end
     k = regionOf(app, xyScan);
@@ -276,6 +344,96 @@ function markAt(app, xy, type)
     end
     S.lesions(end+1, :) = {xyScan(1), xyScan(2), k, type, {[]}};
     commit(app, S);
+end
+
+function deleteNearest(app, xy)
+% remove the mark or stroke nearest the click (crop pixels), if it is
+% within a few screen pixels of it
+    S = app.state.score.S;
+    p = app.p;
+    b = app.ViewBAxes;
+    u = b.Units;
+    b.Units = 'pixels';
+    perPixel = diff(b.XLim) / b.InnerPosition(3);   % crop pixels per screen pixel
+    b.Units = u;
+    tol = 12 * perPixel;
+    best = inf;
+    which = [];
+    if ~isempty(S.lesions)
+        m = lesionScanToCrop([S.lesions.X S.lesions.Y], p);
+        [d, k] = min(hypot(m(:, 1) - xy(1), m(:, 2) - xy(2)));
+        if d < best, best = d; which = {'lesions', k}; end
+    end
+    for k = 1:height(S.strokes)
+        v = lesionScanToCrop(S.strokes.Points{k}, p);
+        d = min(hypot(v(:, 1) - xy(1), v(:, 2) - xy(2))) - S.strokes.Width(k) / cropStep(p) / 2;
+        if d < best, best = max(d, 0); which = {'strokes', k}; end
+    end
+    if isempty(which) || best > tol
+        appStatus(app, 'No mark near the click');
+        return
+    end
+    S.(which{1})(which{2}, :) = [];
+    commit(app, S);
+    names = struct('lesions', 'mark', 'strokes', 'stroke');
+    appStatus(app, ['Deleted a ' names.(which{1})]);
+end
+
+function addStroke(app, v, type)
+    S = app.state.score.S;
+    S.strokes(end+1, :) = {type, app.ScoreBrushEditField.Value, {lesionScanToCrop(v, app.p, true)}};
+    commit(app, S);
+end
+
+function eraseArea(app, pos)
+% remove every mark, and the parts of strokes, inside a rectangle
+    if ~isfield(app.r, 'crop') || ~ready(app), return, end
+    if ~isnumeric(pos) || isempty(pos)               % a button click: draw it
+        pos = drawShape(app, @drawrectangle, 'r', 'Draw the area to erase in view B');
+        if isempty(pos), return, end
+    end
+    S = app.state.score.S;
+    a = lesionScanToCrop(pos(1:2), app.p, true);
+    b = lesionScanToCrop(pos(1:2) + pos(3:4), app.p, true);
+    inside = @(xy) xy(:, 1) >= a(1) & xy(:, 1) <= b(1) & xy(:, 2) >= a(2) & xy(:, 2) <= b(2);
+    nMarks = 0;
+    if ~isempty(S.lesions)
+        gone = inside([S.lesions.X S.lesions.Y]);
+        nMarks = nnz(gone);
+        S.lesions(gone, :) = [];
+    end
+    % strokes: keep the runs of vertices outside, each as its own stroke
+    T = S.strokes([], :);
+    nCut = 0;
+    for k = 1:height(S.strokes)
+        v = S.strokes.Points{k};
+        keep = ~inside(v);
+        if all(keep)
+            T(end+1, :) = S.strokes(k, :); %#ok<AGROW>
+            continue
+        end
+        nCut = nCut + 1;
+        d = diff([false; keep; false]);
+        starts = find(d == 1);
+        ends = find(d == -1) - 1;
+        for j = 1:numel(starts)
+            T(end+1, :) = {S.strokes.Type{k}, S.strokes.Width(k), {v(starts(j):ends(j), :)}}; %#ok<AGROW>
+        end
+    end
+    S.strokes = T;
+    if nMarks == 0 && nCut == 0
+        appStatus(app, 'Nothing to erase there');
+        return
+    end
+    commit(app, S);
+    appStatus(app, sprintf('Erased %d marks and parts of %d strokes', nMarks, nCut));
+end
+
+function s = cropStep(p)
+% scan pixels per crop pixel
+    s = 1;
+    c = p.process.main.crop;
+    if c.subsampleUse, s = (c.subsampleKernel + 1) / 2; end
 end
 
 function addRegion(app, pos)
@@ -398,7 +556,8 @@ end
 
 function tf = dirty(app)
     s = app.state.score;
-    tf = ~isequal(s.S.regions, s.saved.regions) || ~isequal(s.S.lesions, s.saved.lesions);
+    tf = ~isequal(s.S.regions, s.saved.regions) || ~isequal(s.S.lesions, s.saved.lesions) || ...
+        ~isequal(s.S.strokes, s.saved.strokes);
 end
 
 % ======================================================================
@@ -409,15 +568,16 @@ function evaluate(app)
         return
     end
     S = app.state.score.S;
-    if isempty(S.regions) && isempty(S.lesions)
+    if isempty(S.regions) && isempty(S.lesions) && isempty(S.strokes)
         appAlert(app, 'Nothing scored yet: add a region and mark its lesions first.');
         return
     end
     if ~appRunTo(app, 'lesions'), return, end
     tol = app.ScoreToleranceEditField.Value;
-    [sm, pts, fps] = lesionScoreEvaluate(app.r, app.p, S, 'Tolerance', tol);
-    app.state.score.eval = struct('summary', sm, 'points', pts, 'fp', fps, ...
+    [sm, pts, fps, spx] = lesionScoreEvaluate(app.r, app.p, S, 'Tolerance', tol);
+    app.state.score.eval = struct('summary', sm, 'points', pts, 'fp', fps, 'strokes', spx, ...
         'S', S, 'p', app.p, 'tol', tol);
+    pc = @(a, b) 100 * a / max(1, b);
     rows = {
         'Regions',                         sm.Regions,            '%d'
         'Scored area (mm^2)',              sm.ScoredArea_mm2,     '%.3g'
@@ -442,6 +602,11 @@ function evaluate(app)
         '   off the leaf mask',            sm.LeafNotOnLeaf,      '%d'
         'Background points',               sm.BackgroundPoints,   '%d'
         '   on the leaf mask',             sm.BackgroundOnLeaf,   '%d'
+        'Healthy leaf painted (px)',       sm.LeafStrokePixels,   '%d'
+        '   in a detected lesion (%)',     pc(sm.LeafStrokeInLesion, sm.LeafStrokePixels), '%.2f'
+        '   off the leaf mask (%)',        pc(sm.LeafStrokeOffLeaf, sm.LeafStrokePixels),  '%.2f'
+        'Background painted (px)',         sm.BackgroundStrokePixels, '%d'
+        '   on the leaf mask (%)',         pc(sm.BackgroundStrokeOnLeaf, sm.BackgroundStrokePixels), '%.2f'
         };
     values = cellfun(@(v, f) sprintf(f, v), rows(:, 2), rows(:, 3), 'UniformOutput', false);
     app.ScoreSummaryTable.Data = table(rows(:, 1), values, 'VariableNames', {'Measure', 'Value'});
@@ -456,6 +621,7 @@ function tf = evalCurrent(app)
     e = app.state.score.eval;
     S = app.state.score.S;
     tf = ~isempty(e) && isequal(e.S.regions, S.regions) && isequal(e.S.lesions, S.lesions) && ...
+        isequal(e.S.strokes, S.strokes) && ...
         isequal(e.p, app.p) && appHas(app, 'lesions') && e.tol == app.ScoreToleranceEditField.Value;
 end
 
@@ -479,9 +645,11 @@ function refresh(app)
         lb.Value = items{end};
     end
     n = @(t) nnz(strcmp(S.lesions.Type, t));
+    ns = @(t) nnz(strcmp(S.strokes.Type, t));
     app.ScoreCountsLabel.Text = sprintf(['%d regions: %d lesions, %d uncertain, %d outlined\n' ...
-        '%d healthy leaf, %d background points'], size(S.regions, 1), n('lesion'), ...
-        n('uncertain'), nnz(~cellfun(@isempty, S.lesions.Outline)), n('leaf'), n('background'));
+        'Healthy leaf: %d strokes, %d points. Background: %d strokes, %d points'], ...
+        size(S.regions, 1), n('lesion'), n('uncertain'), nnz(~cellfun(@isempty, S.lesions.Outline)), ...
+        ns('leaf'), n('leaf'), ns('background'), n('background'));
     if dirty(app)
         app.ScoreFileLabel.Text = 'unsaved changes';
         app.ScoreFileLabel.FontColor = [0.8 0 0];
@@ -497,7 +665,7 @@ function refresh(app)
             'bias the scores.'];
     elseif evalCurrent(app)
         msg = ['Show on views: found (green circle), missed (red circle), false positive ' ...
-            '(magenta diamond), failed leaf / background check (red square).'];
+            '(magenta diamond), failed leaf / background check (red square, red dots).'];
     else
         msg = 'Out of date (scores, parameters or results changed): Evaluate again.';
     end

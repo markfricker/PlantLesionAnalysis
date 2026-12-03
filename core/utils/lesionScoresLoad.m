@@ -14,6 +14,12 @@ function scores = lesionScoresLoad(source)
 %               Type ('lesion', 'uncertain', or 'leaf' / 'background' for
 %               points that are healthy leaf / not leaf), Outline (cell:
 %               [] or M x 2 vertices of the lesion's outline)
+%     strokes   table of painted healthy leaf / background areas: Type
+%               ('leaf' or 'background'), Width (brush width, scan
+%               pixels), Points (cell: M x 2 vertices of the stroke's
+%               centre line; one vertex for a dot). Every pixel within
+%               Width/2 of the line is labelled (lesionScoreStrokePixels).
+%               Files from before strokes (version 1) get an empty table.
 %     scorer, modified, version
 %   Written by the app's Scoring tab (lesionScoresSave); compared with
 %   the pipeline by lesionScoreEvaluate.
@@ -21,7 +27,8 @@ function scores = lesionScoresLoad(source)
     empty = struct('scan', '', 'regions', zeros(0, 4), ...
         'lesions', table(zeros(0, 1), zeros(0, 1), zeros(0, 1), cell(0, 1), cell(0, 1), ...
             'VariableNames', {'X', 'Y', 'Region', 'Type', 'Outline'}), ...
-        'scorer', '', 'modified', '', 'version', 1);
+        'strokes', emptyStrokes(), ...
+        'scorer', '', 'modified', '', 'version', 2);
     if nargin == 0 || isempty(source)
         scores = empty;
         return
@@ -40,6 +47,13 @@ function scores = lesionScoresLoad(source)
     end
     t = load(file, 'scores');
     scores = t.scores;
+    if ~isfield(scores, 'strokes')
+        scores.strokes = emptyStrokes();
+    end
+end
+
+function t = emptyStrokes()
+    t = table(cell(0, 1), zeros(0, 1), cell(0, 1), 'VariableNames', {'Type', 'Width', 'Points'});
 end
 
 function e = extOf(f)

@@ -172,9 +172,12 @@ classdef LesionApp < matlab.apps.App
         ScoreMarksPanel                 matlab.ui.container.Panel
         ScoreCountsLabel                matlab.ui.control.Label
         ScoreSaveButton                 matlab.ui.control.Button
+        ScoreEraseButton                matlab.ui.control.Button
         ScoreUndoButton                 matlab.ui.control.Button
         ScoreOutlineButton              matlab.ui.control.Button
         ScoreClickHintLabel             matlab.ui.control.Label
+        ScoreBrushEditField             matlab.ui.control.NumericEditField
+        ScoreBrushLabel                 matlab.ui.control.Label
         ScoreClickDropDown              matlab.ui.control.DropDown
         ScoreClickLabel                 matlab.ui.control.Label
         ScoreWholeButton                matlab.ui.control.Button
@@ -482,6 +485,11 @@ classdef LesionApp < matlab.apps.App
         % Button pushed function: ScoreEvaluateButton
         function ScoreEvaluateButtonPushed(app, event)
             appAction(app, 'ScoreEvaluateButtonPushed', event)
+        end
+
+        % Button pushed function: ScoreEraseButton
+        function ScoreEraseButtonPushed(app, event)
+            appAction(app, 'ScoreEraseButtonPushed', event)
         end
 
         % Value changed function: OverlayCheckBox, ViewADropDown, 

@@ -83,6 +83,44 @@ function testEvaluateWithTrueLesions(tc)
     tc.verifyEqual(sm0.TP, 0);
 end
 
+function testStrokePixels(tc)
+    % a painted stroke covers the pixels within Width/2 of its line;
+    % leaf strokes over detected lesions count as in lesion
+    p = tc.TestData.p;
+    s = lesionScoresLoad();
+    s.strokes = table({'leaf'; 'background'}, [11; 5], {[120 230; 220 230]; [25 35]}, ...
+        'VariableNames', {'Type', 'Width', 'Points'});                    % scan pixels
+    [xy, type, k] = lesionScoreStrokePixels(s, p, [840 640]);
+    leaf = xy(type == "leaf", :);
+    c = lesionScanToCrop([120 230; 220 230], p);
+    tc.verifyEqual(min(leaf(:, 1)), c(1, 1) - 5, 'AbsTol', 1);
+    tc.verifyEqual(max(leaf(:, 1)), c(2, 1) + 5, 'AbsTol', 1);
+    tc.verifyEqual(max(abs(leaf(:, 2) - c(1, 2))), 5, 'AbsTol', 1);
+    tc.verifyEqual(nnz(type == "background"), nnz(k == 2));
+    tc.verifyEqual(nnz(type == "background"), 21, 'AbsTol', 8);          % a dot of radius 2.5
+    % over the true lesions: some leaf pixels fall in detections
+    r = lesionPipelineRun(tc.TestData.scan, p);
+    t = tc.TestData.truth.lesions;
+    s.strokes = table(repmat({'leaf'}, 3, 1), [9; 9; 9], {[t.X(1) t.Y(1)]; [t.X(2) t.Y(2)]; [25 35; 60 35]}, ...
+        'VariableNames', {'Type', 'Width', 'Points'});
+    [sm, ~, ~, px] = lesionScoreEvaluate(r, p, s);
+    tc.verifyEqual(sm.LeafStrokePixels, height(px));
+    tc.verifyGreaterThan(sm.LeafStrokeInLesion, 0);
+    tc.verifyGreaterThan(sm.LeafStrokeOffLeaf, 0);                        % the paper stroke
+end
+
+function testOldScoresGetStrokes(tc)
+    % version 1 files (no strokes) load with an empty strokes table
+    f = fullfile(tc.TestData.folder, 'old_scores.mat');
+    scores = rmfield(lesionScoresLoad(), 'strokes');
+    scores.version = 1;
+    save(f, 'scores');
+    s = lesionScoresLoad(f);
+    tc.verifyEqual(height(s.strokes), 0);
+    tc.verifyEqual(s.strokes.Properties.VariableNames, {'Type', 'Width', 'Points'});
+    delete(f);
+end
+
 function testOutlineAreaAndDice(tc)
     % an outline drawn round a detected lesion's own pixels gives Dice ~1
     p = tc.TestData.p;

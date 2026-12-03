@@ -8,6 +8,6 @@ function file = lesionScoresSave(scanFile, scores)
     file = fullfile(folder, [name '_scores.mat']);
     scores.scan = [name ext];
     scores.modified = char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss'));
-    scores.version = 1;
+    scores.version = 2;
     save(file, 'scores');
 end

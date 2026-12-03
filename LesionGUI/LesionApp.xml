@@ -919,10 +919,24 @@
                                         <FontSize>11</FontSize>
                                         <Position>[50 137 120 22]</Position>
                                     </DropDown>
+                                    <Label name='ScoreBrushLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[180 137 65 22]</Position>
+                                        <Text>'Brush (px)'</Text>
+                                    </Label>
+                                    <NumericEditField name='ScoreBrushEditField'>
+                                        <FontSize>11</FontSize>
+                                        <Limits>[1 Inf]</Limits>
+                                        <Position>[245 137 50 22]</Position>
+                                        <Value>15</Value>
+                                        <ValueDisplayFormat>'%.4g'</ValueDisplayFormat>
+                                    </NumericEditField>
                                     <Label name='ScoreClickHintLabel'>
                                         <FontSize>11</FontSize>
-                                        <Position>[180 137 200 22]</Position>
-                                        <Text>'keys 1-5; right-click = uncertain'</Text>
+                                        <Position>[10 62 370 34]</Position>
+                                        <Text>'Drag to paint healthy leaf / background. Keys 1-5 pick the type; right-click: uncertain; Shift+click: delete the nearest mark.'</Text>
+                                        <VerticalAlignment>'top'</VerticalAlignment>
+                                        <WordWrap>'on'</WordWrap>
                                     </Label>
                                     <Button name='ScoreOutlineButton'>
                                         <ButtonPushedFcn>ScoreOutlineButtonPushed</ButtonPushedFcn>
@@ -936,6 +950,12 @@
                                         <Position>[105 102 85 23]</Position>
                                         <Text>'Undo'</Text>
                                     </Button>
+                                    <Button name='ScoreEraseButton'>
+                                        <ButtonPushedFcn>ScoreEraseButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[200 102 85 23]</Position>
+                                        <Text>'Erase area'</Text>
+                                    </Button>
                                     <Button name='ScoreSaveButton'>
                                         <ButtonPushedFcn>ScoreSaveButtonPushed</ButtonPushedFcn>
                                         <FontSize>11</FontSize>
@@ -945,7 +965,7 @@
                                     </Button>
                                     <Label name='ScoreCountsLabel'>
                                         <FontSize>11</FontSize>
-                                        <Position>[10 10 370 85]</Position>
+                                        <Position>[10 5 370 52]</Position>
                                         <Text>''</Text>
                                         <VerticalAlignment>'top'</VerticalAlignment>
                                         <WordWrap>'on'</WordWrap>
