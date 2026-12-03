@@ -23,8 +23,7 @@ function testDefaults(tc)
 end
 
 function testAllOptionalSteps(tc)
-    % calibration, crop, all three reference rectangles, shading, edits,
-    % criteria (none), k-means on RGB
+    % calibration, crop, all three reference rectangles, shading, edits
     p = lesionParameterSchema();
     p.file.main.calibration.use = true;
     p.file.main.calibration.line = [10 10; 110 40];
@@ -39,13 +38,6 @@ function testAllOptionalSteps(tc)
     p.leaf.segmentation.edit.delLine = {[100 100; 600 100]};
     p.leaf.segmentation.edit.addArea = {[10 10; 40 10; 40 40; 10 40; 10 10]};
     p.leaf.segmentation.edit.delArea = {[100 600; 200 600; 200 700; 100 700; 100 600]};
-    p.cluster.main.criteria.use = true;
-    p.cluster.main.kmeans.use = true;
-    p.cluster.main.kmeans.nClusters = 3;
-    p.cluster.main.kmeans.sampling = 5;
-    p.cluster.main.kmeans.channel1Use = true;
-    p.cluster.main.kmeans.channel2Use = true;
-    p.cluster.main.kmeans.channel3Use = true;
     checkCase(tc, p);
 end
 

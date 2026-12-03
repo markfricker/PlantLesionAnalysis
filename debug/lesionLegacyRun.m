@@ -5,10 +5,11 @@ function ref = lesionLegacyRun(imageFile, p, varargin)
 %   presses its buttons in the order a user would:
 %
 %     load > calibrate > crop > reference > shading > segment > edit >
-%     colour > process > lesions > criteria > kmeans
+%     colour > process > lesions
 %
-%   Steps whose 'use' flag is off (calibrate, shading, edit, criteria,
-%   kmeans) or whose rectangles are not set (reference) are skipped.
+%   Steps whose 'use' flag is off (calibrate, shading, edit) or whose
+%   rectangles are not set (reference) are skipped. r6's criteria and
+%   kmeans buttons are not pressed: the new pipeline has no such steps.
 %   Drawn inputs (rectangles, lines, file names) come from p through the
 %   stubs in debug/stubs instead of the mouse; nothing in r6 is changed.
 %
@@ -90,7 +91,6 @@ function ref = lesionLegacyRun(imageFile, p, varargin)
     ref.steps = struct('name', {}, 'seconds', {}, 'memMB', {}, 'error', {});
     ref.data = struct();
 
-    rng(0, 'twister');                      % kmeans replicates start from random seeds
     setappdata(0, 'lesionStubQueue', {});
     h = feval(legacyName);
     % GUIDE windows are only visible to gcf while one of their callbacks is
@@ -229,26 +229,6 @@ function ref = lesionLegacyRun(imageFile, p, varargin)
                 setEdit('txt_corr_thresh', d.threshold.correlation);
                 setEdit('txt_int_thresh', d.threshold.intensity);
                 click('btn_lesions');
-
-            case 'criteria'
-                c = p.cluster.main.criteria;
-                setPopup('pop_criteria', c.method);
-                setPopup('pop_criteria_channel', c.channel);
-                setPopup('pop_criteria_size', c.size);
-                click('btn_criteria');
-
-            case 'kmeans'
-                c = p.cluster.main.kmeans;
-                setPopup('pop_Kmode', c.mode);
-                setPopup('pop_nClust', c.nClusters);
-                setPopup('pop_Kdistance', c.distance);
-                setPopup('pop_kmeans_sample', c.sampling);
-                setCheck('chk_Ch1_C', c.channel1Use);
-                setCheck('chk_Ch2_C', c.channel2Use);
-                setCheck('chk_Ch3_C', c.channel3Use);
-                setCheck('chk_L', c.lesionUse);
-                setCheck('chk_C', c.criteriaUse);
-                click('btn_kmeans');
         end
     end
 
@@ -320,8 +300,6 @@ function steps = stepList(p)
     steps{end+1} = 'segment';
     if p.leaf.segmentation.edit.use, steps{end+1} = 'edit'; end
     steps = [steps, {'colour', 'process', 'lesions'}];
-    if p.cluster.main.criteria.use, steps{end+1} = 'criteria'; end
-    if p.cluster.main.kmeans.use, steps{end+1} = 'kmeans'; end
 end
 
 function f = stepFields(name)
@@ -339,8 +317,6 @@ function f = stepFields(name)
                                'leaf_properties', 'leaf_stats', 'freq', 'hbins', 'leaves', 'leavesRGB'};
         case 'lesions',   f = {'enhanced', 'lesion_max', 'lesion_size', 'lesions', 'bwlesions', ...
                                'final', 'lesion_properties'};
-        case 'criteria',  f = {'local'};
-        case 'kmeans',    f = {'kmeans', 'ClassIdx', 'Ccentre', 'RGBkmeans'};
         otherwise,        f = {};
     end
 end

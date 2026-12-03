@@ -124,22 +124,4 @@ s.lesion.detection.scale.aspect = 3;            % txt_aspect
 s.lesion.detection.threshold.correlation = 0.05;    % txt_corr_thresh: minimum filter response
 s.lesion.detection.threshold.intensity = 0.1;       % txt_int_thresh: fraction of each region's peak
 
-% ===================== CLUSTER (optional) =====================
-% r6 Criteria button: a local texture/intensity image inside the mask.
-s.cluster.main.criteria.use = false;
-s.cluster.main.criteria.method = 'none';        % pop_criteria
-s.cluster.main.criteria.channel = 'Red';        % pop_criteria_channel
-s.cluster.main.criteria.size = 3;               % pop_criteria_size, pixels
-
-% r6 kmeans button.
-s.cluster.main.kmeans.use = false;
-s.cluster.main.kmeans.mode = 'RGB';             % pop_Kmode
-s.cluster.main.kmeans.nClusters = 1;            % pop_nClust
-s.cluster.main.kmeans.distance = 'sqEuclidean'; % pop_Kdistance
-s.cluster.main.kmeans.sampling = 100;           % pop_kmeans_sample: every n-th masked pixel
-s.cluster.main.kmeans.channel1Use = false;      % chk_Ch1_C
-s.cluster.main.kmeans.channel2Use = false;      % chk_Ch2_C
-s.cluster.main.kmeans.channel3Use = false;      % chk_Ch3_C
-s.cluster.main.kmeans.lesionUse = false;        % chk_L
-s.cluster.main.kmeans.criteriaUse = false;      % chk_C
 end

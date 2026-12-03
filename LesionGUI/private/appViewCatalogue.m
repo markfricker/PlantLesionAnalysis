@@ -23,8 +23,6 @@ function cat = appViewCatalogue(app)
         'Lesion peaks',         'lesionPeak',      'crop', 'scalar'
         'Lesion mask',          'lesionMask',      'crop', 'mask'
         'Overlay',              'overlay',         'crop', 'rgb'
-        'Local criteria',       'localImage',      'crop', 'scalar'
-        'Clusters',             'clusterLabel',    'crop', 'label'
         };
     r = app.r;
     keep = false(size(list, 1), 1);

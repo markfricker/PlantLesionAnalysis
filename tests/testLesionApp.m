@@ -74,18 +74,6 @@ function testOptionalToolsAndExport(tc)
     app.RunAllButtonPushed([]);
     tc.verifyTrue(ismember('lesions', app.state.done));
 
-    app.CriteriaMethodDropDown.Value = 'variance';
-    app.ParameterValueChanged(struct('Source', app.CriteriaMethodDropDown, 'Value', 'variance', 'PreviousValue', 'none'));
-    app.CriteriaRunButtonPushed([]);
-    tc.verifyNotEmpty(app.r.localImage);
-
-    app.KmeansCh1CheckBox.Value = true;
-    app.ParameterValueChanged(struct('Source', app.KmeansCh1CheckBox, 'Value', true, 'PreviousValue', false));
-    app.KmeansClustersDropDown.Value = '3';
-    app.ParameterValueChanged(struct('Source', app.KmeansClustersDropDown, 'Value', '3', 'PreviousValue', '1'));
-    app.KmeansRunButtonPushed([]);
-    tc.verifyEqual(max(app.r.classIdx), 3);
-
     app.HueSampleButtonPushed([150 300 20 40; 300 400 10 10]);
     app.ProfileToolButtonPushed([200 450]);
     for b = {'PlotLeavesButtonPushed', 'PlotLesionSizeButtonPushed', 'PlotLesionDarkButtonPushed', 'PlotHueButtonPushed'}
@@ -133,4 +121,102 @@ function testParametersSavedForScanAndBatch(tc)
     tc.verifyEqual(height(s), 2);
     tc.verifyTrue(all(s.Status == "done"));
     delete(own);
+end
+
+function testScoringTab(tc)
+    % hand scoring: marks in the detail view, save and reload, comparison
+    app = tc.TestData.app;
+    scores = fullfile(tc.TestData.folder, 'scan1_scores.mat');
+    tc.addTeardown(@() deleteIfThere(scores));
+    app.LoadImageButtonPushed(tc.TestData.image);
+    app.CropDrawButtonPushed([20 30 640 840]);
+    app.ReferenceBackButtonPushed([5 5 30 30]);
+    app.WorkflowTabGroup.SelectedTab = app.ScoringTab;
+    app.WorkflowTabGroupSelectionChanged([]);
+    tc.verifyEqual({app.ViewADropDown.Value, app.ViewBDropDown.Value}, {'Crop', 'Crop'});
+
+    app.ScoreAddRegionButtonPushed([100 100 200 300]);           % crop pixels
+    clickDetail(app, [150 150], 'lesion');
+    clickDetail(app, [160 200], 'uncertain');
+    clickDetail(app, [500 800], 'lesion');                       % outside the region: ignored
+    clickDetail(app, [500 700], 'leaf');                         % spot checks need no region
+    clickDetail(app, [5 5], 'background');
+    app.ScoreOutlineButtonPushed([140 140; 160 140; 160 160; 140 160]);   % round the first mark
+    s = app.state.score.S;
+    tc.verifyEqual(size(s.regions), [1 4]);
+    tc.verifyEqual(s.lesions.Type, {'lesion'; 'uncertain'; 'leaf'; 'background'});
+    tc.verifyEqual(s.lesions.Region, [1; 1; 0; 0]);
+    tc.verifyNotEmpty(s.lesions.Outline{1});
+    tc.verifyEqual(lesionScanToCrop([s.lesions.X(1) s.lesions.Y(1)], app.p), [150 150], 'AbsTol', 1e-9);
+    tc.verifyNotEmpty(findobj(app.ViewBAxes, 'Tag', 'score'));    % marks drawn
+    tc.verifyEqual(app.ScoreFileLabel.Text, 'unsaved changes');
+
+    % region in the detail view; overview click moves the detail view
+    app.ScoreShowRegionButtonPushed([]);
+    b = app.ViewBAxes;
+    tc.verifyTrue(b.XLim(1) < 100 && b.XLim(2) > 300 && b.YLim(1) < 100 && b.YLim(2) > 400 && diff(b.YLim) < 500);
+    h = findobj(app.ViewAAxes, 'Type', 'image');
+    h.ButtonDownFcn(h, struct('IntersectionPoint', [400 600 0]));
+    tc.verifyEqual(mean(b.XLim), 400, 'AbsTol', 1);
+
+    % delete, undo, delete
+    clickDetail(app, [152 151], 'delete');
+    tc.verifyEqual(height(app.state.score.S.lesions), 3);
+    app.ScoreUndoButtonPushed([]);
+    tc.verifyEqual(height(app.state.score.S.lesions), 4);
+    clickDetail(app, [152 151], 'delete');
+
+    app.ScoreSaveButtonPushed([]);
+    tc.verifyTrue(isfile(scores));
+    tc.verifySubstring(app.ScoreFileLabel.Text, 'saved');
+
+    % comparison: runs the analysis without leaving the crop views
+    app.ScoreEvaluateButtonPushed([]);
+    tc.verifyTrue(ismember('lesions', app.state.done));
+    tc.verifyEqual({app.ViewADropDown.Value, app.ViewBDropDown.Value}, {'Crop', 'Crop'});
+    tc.verifyEqual(height(app.ScoreSummaryTable.Data), 23);
+    app.ScoreShowCheckBox.Value = true;
+    app.ScoreShowCheckBoxValueChanged([]);
+    tc.verifySubstring(app.ScoreEvalLabel.Text, 'found');
+    clickDetail(app, [170 250], 'lesion');                       % a new mark: out of date
+    tc.verifySubstring(app.ScoreEvalLabel.Text, 'Out of date');
+
+    % saved scores come back with the scan; leaving the tab clears the marks
+    app.LoadImageButtonPushed(tc.TestData.image);
+    tc.verifyEqual(height(app.state.score.S.lesions), 3);
+    app.WorkflowTabGroup.SelectedTab = app.ResultsTab;
+    app.WorkflowTabGroupSelectionChanged([]);
+    tc.verifyEmpty(findobj(app.ViewBAxes, 'Tag', 'score'));
+end
+
+function clickDetail(app, xy, type)
+% a click on the detail view's image, as the scoring tab receives it
+    app.ScoreClickDropDown.Value = type;
+    h = findobj(app.ViewBAxes, 'Type', 'image');
+    h.ButtonDownFcn(h, struct('IntersectionPoint', [xy 0]));
+end
+
+function deleteIfThere(f)
+    if isfile(f), delete(f); end
+end
+
+function testColourSmoothingControls(tc)
+    % the Crop panel's colour smoothing controls set the parameters and
+    % mark the crop step (and everything after it) out of date
+    app = tc.TestData.app;
+    app.LoadImageButtonPushed(tc.TestData.image);
+    app.CropRunButtonPushed([]);
+    tc.verifyFalse(app.CropColourSmoothCheckBox.Value);
+    app.CropColourSmoothCheckBox.Value = true;
+    app.CropColourSmoothCheckBoxValueChanged(struct('Source', app.CropColourSmoothCheckBox, ...
+        'Value', true, 'PreviousValue', false));
+    app.CropColourSigmaEditField.Value = 2;
+    app.CropColourSigmaEditFieldValueChanged(struct('Source', app.CropColourSigmaEditField, ...
+        'Value', 2, 'PreviousValue', 1.5));
+    tc.verifyTrue(app.p.process.main.crop.colourSmoothUse);
+    tc.verifyEqual(app.p.process.main.crop.colourSmoothSigma, 2);
+    tc.verifyFalse(ismember('crop', app.state.done));
+    app.CropRunButtonPushed([]);
+    r = lesionPipelineRun(tc.TestData.image, app.p, 'Until', 'crop');
+    tc.verifyEqual(app.r.crop, r.crop);
 end

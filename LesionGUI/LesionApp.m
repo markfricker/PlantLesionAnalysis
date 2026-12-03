@@ -8,7 +8,7 @@ classdef LesionApp < matlab.apps.App
     % Properties that correspond to app components
     properties (Access = public)
         MainScreen                      matlab.ui.Figure
-        StatusLabel                     matlab.ui.control.Label
+        ImagecontrolsPanel              matlab.ui.container.Panel
         ViewBLayerDropDown              matlab.ui.control.DropDown
         ViewBDropDown                   matlab.ui.control.DropDown
         FitButton                       matlab.ui.control.Button
@@ -16,6 +16,7 @@ classdef LesionApp < matlab.apps.App
         OverlayCheckBox                 matlab.ui.control.CheckBox
         ViewALayerDropDown              matlab.ui.control.DropDown
         ViewADropDown                   matlab.ui.control.DropDown
+        StatusLabel                     matlab.ui.control.Label
         WorkflowTabGroup                matlab.ui.container.TabGroup
         FileTab                         matlab.ui.container.Tab
         BatchPanel                      matlab.ui.container.Panel
@@ -94,6 +95,9 @@ classdef LesionApp < matlab.apps.App
         ReferenceLeafButton             matlab.ui.control.Button
         ReferenceBackButton             matlab.ui.control.Button
         CropPanel                       matlab.ui.container.Panel
+        CropColourSmoothCheckBox        matlab.ui.control.CheckBox
+        CropColourSigmaEditField        matlab.ui.control.NumericEditField
+        CropColourSigmaEditFieldLabel   matlab.ui.control.Label
         CropRoiLabel                    matlab.ui.control.Label
         CropKernelDropDown              matlab.ui.control.DropDown
         CropKernelLabel                 matlab.ui.control.Label
@@ -157,33 +161,31 @@ classdef LesionApp < matlab.apps.App
         ResultsTable                    matlab.ui.control.Table
         ResultsCountLabel               matlab.ui.control.Label
         ResultsTableDropDown            matlab.ui.control.DropDown
-        ClusterTab                      matlab.ui.container.Tab
-        KmeansPanel                     matlab.ui.container.Panel
-        KmeansRunButton                 matlab.ui.control.Button
-        KmeansPlotButton                matlab.ui.control.Button
-        KmeansCriteriaCheckBox          matlab.ui.control.CheckBox
-        KmeansLesionCheckBox            matlab.ui.control.CheckBox
-        KmeansCh3CheckBox               matlab.ui.control.CheckBox
-        KmeansCh2CheckBox               matlab.ui.control.CheckBox
-        KmeansCh1CheckBox               matlab.ui.control.CheckBox
-        KmeansSamplingDropDown          matlab.ui.control.DropDown
-        KmeansSamplingLabel             matlab.ui.control.Label
-        KmeansDistanceDropDown          matlab.ui.control.DropDown
-        KmeansDistanceLabel             matlab.ui.control.Label
-        KmeansClustersDropDown          matlab.ui.control.DropDown
-        KmeansClustersLabel             matlab.ui.control.Label
-        KmeansModeDropDown              matlab.ui.control.DropDown
-        KmeansModeLabel                 matlab.ui.control.Label
-        KmeansUseCheckBox               matlab.ui.control.CheckBox
-        CriteriaPanel                   matlab.ui.container.Panel
-        CriteriaRunButton               matlab.ui.control.Button
-        CriteriaSizeDropDown            matlab.ui.control.DropDown
-        CriteriaSizeLabel               matlab.ui.control.Label
-        CriteriaChannelDropDown         matlab.ui.control.DropDown
-        CriteriaChannelLabel            matlab.ui.control.Label
-        CriteriaMethodDropDown          matlab.ui.control.DropDown
-        CriteriaMethodLabel             matlab.ui.control.Label
-        CriteriaUseCheckBox             matlab.ui.control.CheckBox
+        ScoringTab                      matlab.ui.container.Tab
+        ScoreEvalPanel                  matlab.ui.container.Panel
+        ScoreEvalLabel                  matlab.ui.control.Label
+        ScoreSummaryTable               matlab.ui.control.Table
+        ScoreEvaluateButton             matlab.ui.control.Button
+        ScoreShowCheckBox               matlab.ui.control.CheckBox
+        ScoreToleranceEditField         matlab.ui.control.NumericEditField
+        ScoreToleranceLabel             matlab.ui.control.Label
+        ScoreMarksPanel                 matlab.ui.container.Panel
+        ScoreCountsLabel                matlab.ui.control.Label
+        ScoreSaveButton                 matlab.ui.control.Button
+        ScoreUndoButton                 matlab.ui.control.Button
+        ScoreOutlineButton              matlab.ui.control.Button
+        ScoreClickHintLabel             matlab.ui.control.Label
+        ScoreClickDropDown              matlab.ui.control.DropDown
+        ScoreClickLabel                 matlab.ui.control.Label
+        ScoreWholeButton                matlab.ui.control.Button
+        ScoreShowRegionButton           matlab.ui.control.Button
+        ScoreDeleteRegionButton         matlab.ui.control.Button
+        ScoreAddRegionButton            matlab.ui.control.Button
+        ScoreRegionListBox              matlab.ui.control.ListBox
+        ScoreRegionsLabel               matlab.ui.control.Label
+        ScoreFileLabel                  matlab.ui.control.Label
+        ScoreScorerEditField            matlab.ui.control.EditField
+        ScoreScorerLabel                matlab.ui.control.Label
         PlotAxes3                       matlab.ui.control.UIAxes
         PlotAxes2                       matlab.ui.control.UIAxes
         PlotAxes1                       matlab.ui.control.UIAxes
@@ -217,7 +219,7 @@ classdef LesionApp < matlab.apps.App
         end
 
         % Value changed function: AlignCheckBox, AspectEditField, 
-        % ...and 55 other components
+        % ...and 41 other components
         function ParameterValueChanged(app, event)
             appParameterChanged(app, event)
         end
@@ -427,19 +429,59 @@ classdef LesionApp < matlab.apps.App
             appAction(app, 'ExportWorkspaceButtonPushed', event)
         end
 
-        % Button pushed function: CriteriaRunButton
-        function CriteriaRunButtonPushed(app, event)
-            appAction(app, 'CriteriaRunButtonPushed', event)
+        % Selection change function: WorkflowTabGroup
+        function WorkflowTabGroupSelectionChanged(app, event)
+            appAction(app, 'WorkflowTabGroupSelectionChanged', event)
         end
 
-        % Button pushed function: KmeansPlotButton
-        function KmeansPlotButtonPushed(app, event)
-            appAction(app, 'KmeansPlotButtonPushed', event)
+        % Value changed function: ScoreRegionListBox
+        function ScoreRegionListBoxValueChanged(app, event)
+            appAction(app, 'ScoreRegionListBoxValueChanged', event)
         end
 
-        % Button pushed function: KmeansRunButton
-        function KmeansRunButtonPushed(app, event)
-            appAction(app, 'KmeansRunButtonPushed', event)
+        % Button pushed function: ScoreAddRegionButton
+        function ScoreAddRegionButtonPushed(app, event)
+            appAction(app, 'ScoreAddRegionButtonPushed', event)
+        end
+
+        % Button pushed function: ScoreDeleteRegionButton
+        function ScoreDeleteRegionButtonPushed(app, event)
+            appAction(app, 'ScoreDeleteRegionButtonPushed', event)
+        end
+
+        % Button pushed function: ScoreShowRegionButton
+        function ScoreShowRegionButtonPushed(app, event)
+            appAction(app, 'ScoreShowRegionButtonPushed', event)
+        end
+
+        % Button pushed function: ScoreWholeButton
+        function ScoreWholeButtonPushed(app, event)
+            appAction(app, 'ScoreWholeButtonPushed', event)
+        end
+
+        % Button pushed function: ScoreOutlineButton
+        function ScoreOutlineButtonPushed(app, event)
+            appAction(app, 'ScoreOutlineButtonPushed', event)
+        end
+
+        % Button pushed function: ScoreUndoButton
+        function ScoreUndoButtonPushed(app, event)
+            appAction(app, 'ScoreUndoButtonPushed', event)
+        end
+
+        % Button pushed function: ScoreSaveButton
+        function ScoreSaveButtonPushed(app, event)
+            appAction(app, 'ScoreSaveButtonPushed', event)
+        end
+
+        % Value changed function: ScoreShowCheckBox
+        function ScoreShowCheckBoxValueChanged(app, event)
+            appAction(app, 'ScoreShowCheckBoxValueChanged', event)
+        end
+
+        % Button pushed function: ScoreEvaluateButton
+        function ScoreEvaluateButtonPushed(app, event)
+            appAction(app, 'ScoreEvaluateButtonPushed', event)
         end
 
         % Value changed function: OverlayCheckBox, ViewADropDown, 
@@ -456,6 +498,16 @@ classdef LesionApp < matlab.apps.App
         % Button pushed function: FitButton
         function FitButtonPushed(app, event)
             appAction(app, 'FitButtonPushed', event)
+        end
+
+        % Value changed function: CropColourSigmaEditField
+        function CropColourSigmaEditFieldValueChanged(app, event)
+            appParameterChanged(app, event)
+        end
+
+        % Value changed function: CropColourSmoothCheckBox
+        function CropColourSmoothCheckBoxValueChanged(app, event)
+            appParameterChanged(app, event)
         end
     end
 

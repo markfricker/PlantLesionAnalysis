@@ -4,12 +4,13 @@ function r = lesionPipelineRun(im, p, varargin)
 %   uint8 array or an image file name) with parameters p (lesionParameters):
 %
 %     calibrate > crop > reference > shading > segment > edit >
-%     colour > align/veins > lesions > criteria > kmeans
+%     colour > align/veins > lesions
 %
-%   Steps that are switched off (shading, edit, criteria, kmeans) or have
+%   Steps that are switched off (shading, edit) or have
 %   no input (reference without rectangles) are skipped. The steps and
 %   their order are r6's (legacy/Mgpathv1r6.m), and with the same
 %   parameters the results are the same as r6's (tests/testLesionAgainstLegacy).
+%   r6's local criteria and k-means clustering steps are not included.
 %
 %   r fields (r6 names in brackets):
 %     mmPerPixel        [calib]
@@ -30,8 +31,6 @@ function r = lesionPipelineRun(im, p, varargin)
 %                       (r6's enhanced image: lesionEnhancedImage, on demand)
 %     lesionMask, lesionPeak                    [bwlesions, lesions]
 %     lesionTable                               [lesion_properties]
-%     localImage                                [local]
-%     clusterLabel, classIdx, clusterCentres, clusterFeatures   [kmeans, ClassIdx, Ccentre]
 %     steps             table: Step, Seconds, MemMB (MATLAB memory after the step)
 %
 %   r = lesionPipelineRun(..., 'Until', step) stops after that step
@@ -40,7 +39,7 @@ function r = lesionPipelineRun(im, p, varargin)
 %   r = lesionPipelineRun(..., 'Keep', 'results') frees each large
 %   intermediate image as soon as no later step needs it, and keeps only
 %   the tables, cropAligned, analysisMask, lesionMask, leafLabel,
-%   lesionResponse and the clustering results: about half the peak memory,
+%   and lesionResponse: about half the peak memory,
 %   for batch runs. 'Keep', 'all' (default) keeps everything (the app and
 %   the r6 comparison need it).
 %
@@ -49,8 +48,7 @@ function r = lesionPipelineRun(im, p, varargin)
 %   then has a 'load' row for the reading.
 %
 %   Each step is lesionPipelineStep, which the app also uses, in the order
-%   lesionPipelineSteps gives. k-means seeds the random generator
-%   (rng(0,'twister')) so it repeats.
+%   lesionPipelineSteps gives.
 
     o = inputParser;
     o.addParameter('Until', '');
@@ -74,7 +72,7 @@ function r = lesionPipelineRun(im, p, varargin)
             r = rmfield(r, 'image');        % only the crop is needed from here on
         end
         if ~keepAll
-            r = rmfield(r, intersect(fieldnames(r), notNeededAfter(step{1}, p)));
+            r = rmfield(r, intersect(fieldnames(r), notNeededAfter(step{1})));
         end
         log(end+1, :) = {step{1}, toc(t0), memUsedMB()}; %#ok<AGROW>
         if strcmp(step{1}, until)
@@ -84,21 +82,15 @@ function r = lesionPipelineRun(im, p, varargin)
     r.steps = cell2table(log, 'VariableNames', {'Step', 'Seconds', 'MemMB'});
 end
 
-function f = notNeededAfter(step, p)
+function f = notNeededAfter(step)
 % fields no later step reads (for 'Keep', 'results')
-    km = p.cluster.main.kmeans;
     switch step
         case 'segment'
             f = {'leafMaskUnedited'};
         case 'process'
             f = {'hsv', 'crop', 'leafMask', 'leafStatsOriginal', 'shading'};
         case 'lesions'
-            f = {'lesionScale', 'lesionPeak'};
-            if ~(km.use && strcmp(km.mode, 'enhanced'))
-                f{end+1} = 'hsvDeveined';
-            end
-        case 'kmeans'
-            f = {'hsvDeveined', 'hsvAligned', 'leafMaskAligned'};
+            f = {'lesionScale', 'lesionPeak', 'hsvDeveined', 'hsvAligned', 'leafMaskAligned'};
         otherwise
             f = {};
     end

@@ -15,7 +15,7 @@ function appAction(app, callback, event)
             f = fileFromEvent(event, @() uigetfile({'*.tif;*.tiff;*.png;*.jpg', 'Scans'}, 'Load a scan'));
             if ~isempty(f), appLoadImage(app, f); end
         case 'RunAllButtonPushed'
-            appRunTo(app, 'kmeans');
+            appRunTo(app, 'lesions');
 
         % ---------------- parameters -------------------------------------------
         case 'ProfileDropDownValueChanged'
@@ -143,28 +143,25 @@ function appAction(app, callback, event)
         case 'ResultsTableDropDownValueChanged'
             appResults(app);
         case {'PlotLeavesButtonPushed', 'PlotLesionSizeButtonPushed', 'PlotLesionDarkButtonPushed', ...
-              'PlotHueButtonPushed', 'KmeansPlotButtonPushed'}
+              'PlotHueButtonPushed'}
             appPlot(app, erase(callback, {'Plot', 'ButtonPushed'}));
         case {'PlotLogCheckBoxValueChanged', 'PlotMmCheckBoxValueChanged'}
             % read when a plot is drawn
         case {'ExportExcelButtonPushed', 'ExportImagesButtonPushed', 'ExportWorkspaceButtonPushed'}
             appExport(app, erase(callback, {'Export', 'ButtonPushed'}), event);
 
-        % ---------------- clustering ------------------------------------------------------
-        case 'CriteriaRunButtonPushed'
-            if ~app.p.cluster.main.criteria.use
-                app.CriteriaUseCheckBox.Value = true;
-                change(app, struct('cluster', struct('main', struct('criteria', struct('use', true)))), 'criteria');
+        % ---------------- scoring -------------------------------------------------------
+        case 'WorkflowTabGroupSelectionChanged'
+            if appScoring(app, 'active')
+                appScoring(app, 'enter');
+            elseif isequal(event, []) || ~isprop(event, 'OldValue') || isequal(event.OldValue, app.ScoringTab)
+                appScoring(app, 'leave');
             end
-            appRunTo(app, 'criteria');
-        case 'KmeansRunButtonPushed'
-            if ~app.p.cluster.main.kmeans.use
-                app.KmeansUseCheckBox.Value = true;
-                change(app, struct('cluster', struct('main', struct('kmeans', struct('use', true)))), 'kmeans');
-            end
-            if appRunTo(app, 'kmeans')
-                appPlot(app, 'Kmeans');
-            end
+        case {'ScoreAddRegionButtonPushed', 'ScoreDeleteRegionButtonPushed', 'ScoreShowRegionButtonPushed', ...
+              'ScoreWholeButtonPushed', 'ScoreOutlineButtonPushed', 'ScoreUndoButtonPushed', ...
+              'ScoreSaveButtonPushed', 'ScoreEvaluateButtonPushed', 'ScoreRegionListBoxValueChanged', ...
+              'ScoreShowCheckBoxValueChanged'}
+            appScoring(app, callback, event);
 
         % ---------------- views ---------------------------------------------------------
         case {'ViewDropDownValueChanged', 'LinkCheckBoxValueChanged'}

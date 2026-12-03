@@ -3,7 +3,7 @@ function appExport(app, what, event)
 %   Excel: one workbook with sheets Summary, Leaves, Lesions and
 %   Parameters (every parameter path and value used), so a results file
 %   records how it was made.
-%   Images: overlay, leaf mask, lesion mask (and clusters if run) as PNG,
+%   Images: overlay, leaf mask, lesion mask as PNG,
 %   named after the scan, in a chosen folder.
 %   Workspace: lesionResults (app.r) and lesionParams (app.p) in the base
 %   workspace.
@@ -47,9 +47,6 @@ function appExport(app, what, event)
             imwrite(lesionOverlayImage(r.cropAligned, r.lesionMask, r.analysisMask), fullfile(d, [scan '_overlay.png']));
             imwrite(r.leafMask, fullfile(d, [scan '_leafmask.png']));
             imwrite(r.lesionMask, fullfile(d, [scan '_lesionmask.png']));
-            if isfield(r, 'clusterLabel')
-                imwrite(label2rgb(r.clusterLabel, 'lines', 'k'), fullfile(d, [scan '_clusters.png']));
-            end
             app.ExportStatusLabel.Text = ['Images saved in ' d];
         case 'Workspace'
             assignin('base', 'lesionResults', r);

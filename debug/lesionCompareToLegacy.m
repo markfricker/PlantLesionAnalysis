@@ -41,10 +41,6 @@ function T = lesionCompareToLegacy(ref, r)
         'lesions',   'bwlesions',         @(r) r.lesionMask
         'lesions',   'final',             @(r) lesionOverlayImage(r.cropAligned, r.lesionMask, r.analysisMask)
         'lesions',   'lesion_properties', @(r) r.lesionTable
-        'criteria',  'local',             @(r) r.localImage
-        'kmeans',    'kmeans',            @(r) r.clusterLabel
-        'kmeans',    'ClassIdx',          @(r) r.classIdx
-        'kmeans',    'Ccentre',           @(r) r.clusterCentres
         };
     rows = cell(0, 7);
     ranShading = isfield(ref.data, 'shading');

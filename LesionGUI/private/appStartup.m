@@ -35,6 +35,12 @@ function appStartup(app)
     app.ReferenceTable.ColumnWidth = {70, 45, 45, 45, 50, 50, 50};
     app.ReferenceTable.RowName = {};
     app.ResultsTable.RowName = {};
+    app.ScoreClickDropDown.Items = {'lesion', 'uncertain', 'healthy leaf', 'background', 'delete'};
+    app.ScoreClickDropDown.ItemsData = {'lesion', 'uncertain', 'leaf', 'background', 'delete'};
+    app.ScoreSummaryTable.RowName = {};
+    app.ScoreSummaryTable.ColumnName = {'Measure', 'Value'};
+    app.ScoreSummaryTable.ColumnWidth = {250, 'auto'};
+    app.MainScreen.WindowKeyPressFcn = @(~, ev) appScoring(app, 'key', ev);   % scoring keys 1-5, Ctrl+Z
     for ax = [app.ViewAAxes, app.ViewBAxes]
         axis(ax, 'off');
         ax.Toolbar.Visible = 'on';
@@ -42,6 +48,7 @@ function appStartup(app)
     end
     title(app.PlotAxes1, ''); title(app.PlotAxes2, ''); title(app.PlotAxes3, '');
 
+    appScoring(app, 'load');                        % no scan yet: empty scores
     appParamsToControls(app);
     appViewItems(app);
     app.ParametersSourceLabel.Text = ['Profile: ' app.ProfileDropDown.Value];

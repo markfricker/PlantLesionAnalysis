@@ -19,9 +19,6 @@ function r = lesionPipelineStep(r, p, step)
 %     'lesions'    process outputs       ->  lesionResponse, lesionScale,
 %                                            lesionMask, lesionPeak, lesionTable
 %                                            (r6's 'enhanced': lesionEnhancedImage)
-%     'criteria'   process outputs       ->  localImage ([] when off)
-%     'kmeans'     lesions outputs       ->  clusterLabel, classIdx, clusterCentres,
-%                                            clusterFeatures (removed when off)
 %
 %   Field meanings are listed in lesionPipelineRun. A step does not clear
 %   the outputs of later steps; callers that change an early step should
@@ -79,29 +76,6 @@ function r = lesionPipelineStep(r, p, step)
                 p.lesion.detection.threshold);
             r.lesionTable = lesionMeasureRun(r.lesionMask, r.hsvAligned, r.cropAligned, r.leafLabel, ...
                 r.leafTable.MaxInt, r.mmPerPixel);
-
-        case 'criteria'
-            r.localImage = [];
-            if p.cluster.main.criteria.use
-                r.localImage = lesionCriteriaRun(r.cropAligned, r.hsvAligned, r.analysisMask, ...
-                    p.cluster.main.criteria);
-            end
-
-        case 'kmeans'
-            f = {'clusterLabel', 'classIdx', 'clusterCentres', 'clusterFeatures'};
-            r = rmfield(r, intersect(fieldnames(r), f));
-            if p.cluster.main.kmeans.use
-                if ~isfield(r, 'localImage'), r.localImage = []; end
-                enhanced = [];
-                if strcmp(p.cluster.main.kmeans.mode, 'enhanced')
-                    enhanced = lesionEnhancedImage(r.hsvDeveined, r.leafTable.MaxInt, ...
-                        p.lesion.detection, p.leaf.colour.hueScale);
-                end
-                rng(0, 'twister');          % k-means replicates start from random seeds
-                [r.clusterLabel, r.classIdx, r.clusterCentres, r.clusterFeatures] = lesionKmeansRun( ...
-                    r.cropAligned, r.hsvAligned, enhanced, r.lesionResponse, r.localImage, ...
-                    r.analysisMask, p.cluster.main.kmeans);
-            end
 
         otherwise
             error('lesionPipelineStep:step', 'Unknown step ''%s''.', step);

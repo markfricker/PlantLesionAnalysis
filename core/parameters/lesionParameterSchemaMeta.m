@@ -28,7 +28,6 @@ function m = lesionParameterSchemaMeta()
     critChannel = {'red','green','blue','hue','saturation','intensity','area'};
     critMethod  = {'auto','bk - SD','bk + SD','>','<','==','>=','<=','~='};
     signs       = {'neg','pos'};
-    sampling    = {'1','5','10','50','100','500','1000'};
 
     % ===== FILE =====
     m('file.main.load.rotate') = mk('logical', 'tooltip', ...
@@ -120,15 +119,6 @@ function m = lesionParameterSchemaMeta()
     m('lesion.detection.threshold.intensity')   = mk('numeric', 'class', 'floating', 'min', 0, 'max', 1, 'tooltip', ...
         'Fraction of each watershed region''s peak response kept as lesion.');
 
-    % ===== CLUSTER =====
-    m('cluster.main.criteria.method')  = mk('enum', 'options', {'none','variance','range','entropy','intensity'});
-    m('cluster.main.criteria.channel') = mk('enum', 'options', {'Red','Green','Blue','Hue','Saturation','Intensity'});
-    m('cluster.main.criteria.size')    = mk('enum', 'class', 'integer', ...
-        'options', {'3','5','7','9','11','13','15','23','31','47'});
-    m('cluster.main.kmeans.mode')      = mk('enum', 'options', {'RGB','HSI','enhanced'});
-    m('cluster.main.kmeans.nClusters') = mk('enum', 'class', 'integer', 'options', {'1','2','3','4','5'});
-    m('cluster.main.kmeans.distance')  = mk('enum', 'options', {'sqEuclidean','cityblock','cosine','correlation'});
-    m('cluster.main.kmeans.sampling')  = mk('enum', 'class', 'integer', 'options', sampling);
 end
 
 function e = mk(type, varargin)

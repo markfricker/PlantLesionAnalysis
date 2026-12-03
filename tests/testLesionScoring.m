@@ -1,5 +1,6 @@
 function tests = testLesionScoring
-%TESTLESIONSCORING  Hand-scoring tool, coordinate mapping and evaluation.
+%TESTLESIONSCORING  Coordinate mapping and evaluation of hand scores.
+%   (The app's Scoring tab is tested in testLesionApp.)
 %   runtests('testLesionScoring')
 %   Uses synthetic scans whose lesion centres are known
 %   (makeSyntheticLeafScan), with tilted leaves so alignment rotates them.
@@ -102,37 +103,6 @@ function testOutlineAreaAndDice(tc)
     tc.verifyEqual(pts.Detection(1), j);
     tc.verifyGreaterThan(sm.MeanDice, 0.8);
     tc.verifyEqual(sm.MedianAreaRatio, 1, 'RelTol', 0.35);
-end
-
-function testToolMarksAndSaves(tc)
-    p = tc.TestData.p;
-    tool = lesionScoringTool(tc.TestData.scan, 'Profile', '');
-    tc.addTeardown(@() tool.close());
-    tool.figure.Visible = 'off';
-    tool.addRegion([100 100 200 300]);                        % crop pixels
-    tool.mark([150 150], 'lesion');
-    tool.mark([160 200], 'uncertain');
-    tool.mark([500 800], 'lesion');                           % outside the region: ignored
-    tool.mark([500 700], 'leaf');                             % spot checks need no region
-    tool.mark([5 5], 'background');
-    tool.outline([140 140; 160 140; 160 160; 140 160]);       % round the first mark
-    s = tool.scores();
-    tc.verifyEqual(size(s.regions), [1 4]);
-    tc.verifyEqual(height(s.lesions), 4);
-    tc.verifyEqual(s.lesions.Type, {'lesion'; 'uncertain'; 'leaf'; 'background'});
-    tc.verifyEqual(s.lesions.Region, [1; 1; 0; 0]);
-    tool.show(1);                                             % detail view on the region
-    ax = findobj(tool.figure, 'Type', 'axes');
-    tc.verifyTrue(any(arrayfun(@(a) a.XLim(1) < 100 && a.XLim(2) > 300 && a.YLim(1) < 100 && a.YLim(2) > 400 && diff(a.YLim) < 500, ax)));
-    tc.verifyNotEmpty(s.lesions.Outline{1});
-    tc.verifyEqual(lesionScanToCrop([s.lesions.X(1) s.lesions.Y(1)], p), [150 150], 'AbsTol', 1e-9);
-    tool.mark([152 151], 'delete');
-    tc.verifyEqual(height(tool.scores().lesions), 3);
-    tool.save();
-    tc.verifyTrue(isfile(fullfile(tc.TestData.folder, 'scan_scores.mat')));
-    re = lesionScoresLoad(tc.TestData.scan);
-    tc.verifyEqual(height(re.lesions), 3);
-    delete(fullfile(tc.TestData.folder, 'scan_scores.mat'));
 end
 
 function testAxesFill(tc)

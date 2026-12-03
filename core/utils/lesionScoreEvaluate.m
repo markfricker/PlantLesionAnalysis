@@ -4,7 +4,7 @@ function [summary, points, falsePositives] = lesionScoreEvaluate(r, p, scores, v
 %     r       lesionPipelineRun results (needs leafMask, leafStatsOriginal,
 %             analysisMask, lesionMask, lesionTable; run with 'Keep', 'all')
 %     p       the parameters r was made with
-%     scores  hand scores (lesionScoresLoad / tools/lesionScoringTool):
+%     scores  hand scores (lesionScoresLoad / the app's Scoring tab):
 %             regions scored completely, and the lesions marked in them,
 %             in scan pixel coordinates
 %

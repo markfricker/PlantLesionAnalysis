@@ -1,7 +1,6 @@
 function appPlot(app, what)
 %APPPLOT  Draw one of the plot sets in the three plot axes.
-%   what: 'Leaves', 'LesionSize', 'LesionDark', 'Hue' (r6's colour plots),
-%   'Kmeans' (feature scatter plots coloured by cluster).
+%   what: 'Leaves', 'LesionSize', 'LesionDark', 'Hue' (r6's colour plots).
 %   'mm' uses calibrated sizes; 'log' plots log10 of sizes / darkness.
 
     r = app.r;
@@ -64,24 +63,6 @@ function appPlot(app, what)
             scatterIds(ax(3), L.ModeColour, L.Kurtosis, col, L.ID);
             labels(ax(3), 'modal hue', 'kurtosis (of histogram)', '');
 
-        case 'Kmeans'
-            if ~isfield(r, 'clusterFeatures')
-                appAlert(app, 'Run k-means first (Cluster tab).');
-                return
-            end
-            f = r.clusterFeatures.channels;
-            idx = r.classIdx;
-            pick = 1:max(1, floor(numel(idx) / 20000)):numel(idx);     % keep plots light
-            names = struct('RGB', {{'R', 'G', 'B'}}, 'HSI', {{'H', 'S', 'V'}}, ...
-                'enhanced', {{'1 - H', 'S', '1 - V'}});
-            n = names.(app.p.cluster.main.kmeans.mode);
-            pairs = [1 3; 1 2; 2 3];
-            cmap = lines(max(idx));
-            for k = 1:3
-                scatter(ax(k), f(pick, pairs(k, 1)), f(pick, pairs(k, 2)), 4, cmap(idx(pick), :), 'filled');
-                labels(ax(k), n{pairs(k, 1)}, n{pairs(k, 2)}, '');
-            end
-            title(ax(1), sprintf('%d clusters', max(idx)));
     end
 end
 

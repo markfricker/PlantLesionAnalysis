@@ -15,7 +15,7 @@ function scores = lesionScoresLoad(source)
 %               points that are healthy leaf / not leaf), Outline (cell:
 %               [] or M x 2 vertices of the lesion's outline)
 %     scorer, modified, version
-%   Written by tools/lesionScoringTool (lesionScoresSave); compared with
+%   Written by the app's Scoring tab (lesionScoresSave); compared with
 %   the pipeline by lesionScoreEvaluate.
 
     empty = struct('scan', '', 'regions', zeros(0, 4), ...

@@ -23,7 +23,6 @@ an App Designer front end, with a schema-based parameter system.
 | `debug` | `lesionLegacyRun` (runs r6 headless with scripted inputs), `lesion_reference_harness`, stubs, logs |
 | `tests` | unit tests and the r6 reference outputs (`tests/reference`) |
 | `demos` | `makeSyntheticLeafScan` and other examples |
-| `tools` | `lesionScoringTool` (hand scoring of lesions; ground truth for Phase 4) |
 
 ## Running an analysis
 
@@ -31,7 +30,8 @@ In the app: `openProject('PlantLesionAnalysis.prj'); LesionApp`. Work through
 the tabs: **1 File** (load a scan, profile, calibration, batch), **2 Leaves**
 (crop, colour reference, shading, leaf segmentation, mask edits), **3 Lesions**
 (leaf colour bands, alignment and vein removal, lesion detection), **4 Results**
-(tables, plots, export), **5 Cluster** (local criteria, k-means). "Save for scan"
+(tables, plots, export), **5 Scoring** (hand scores and comparison with the
+analysis, see below). "Save for scan"
 stores the scan's settings (crop, rectangles, edits, anything changed) as
 `<scan>_parameters.mat` beside it; reopening the scan or a batch run uses them.
 
@@ -73,7 +73,9 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   option (`testLesionAgainstLegacy`). 7–12 s per scan, against r6's 19–27 s.
   Two r6 crashes are fixed (local criteria names, k-means with lesion /
   criteria features); r6's other quirks are kept and documented in each
-  function so results stay identical.
+  function so results stay identical. r6's local criteria and k-means
+  clustering steps were later dropped (2026-12): their output fed nothing
+  else and added no information on the test scans.
 - **Phase 2 (done; opens cleanly in App Designer, 2026-11-30):** `LesionGUI/LesionApp`. It
   runs the same `lesionPipelineStep` as the headless pipeline (and
   `testLesionApp` checks its results are identical), adds batch runs, a
@@ -110,15 +112,21 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
 
 ## Scoring lesions by hand
 
-Ground truth for Phase 4: `lesionScoringTool('<scan>.tiff')` (in `tools/`).
-The window has an overview of the crop (click it to move the detail view, or
-onto a region) and a detail view where all marking is done. Draw **regions**
+Ground truth for Phase 4, in the app's **5 Scoring** tab (it replaces the
+standalone `lesionScoringTool`). While the tab is open, view A is an overview
+of the crop (click it to move the detail view, or onto a region) and view B
+the detail view where all marking is done. Draw **regions**
 and mark **every** lesion inside each one (left-click; right-click =
 uncertain, counted neither way); optionally outline some lesions to check
 areas. **Healthy leaf** and **background** points (click types 3 and 4, keys
 1-5 switch type) can go anywhere: they check for false positives and leaf
 segmentation errors outside the regions too, and are labelled examples for
-Phase 4. Drawing a region or outline switches the toolbar zoom / pan off. Anything the analysis finds inside a region without a mark is a
+Phase 4. Drawing a region or outline switches the toolbar zoom / pan off.
+The tab does not show the analysis' lesions while you score. **Evaluate**
+then runs the analysis if needed and compares it with the scores (precision,
+recall, F1, why each miss was missed); **Show on views** marks found (green
+circle), missed (red circle) and false-positive (magenta diamond) lesions, so
+parameter changes can be judged on the spot. Anything the analysis finds inside a region without a mark is a
 false positive, so a region must be scored completely. A few regions of
 roughly 1-3 cm per scan, on healthy and diseased leaves and at each DPI, are
 enough to start; at 7 DPI a 2 x 3 cm region can hold 50 or more lesions.

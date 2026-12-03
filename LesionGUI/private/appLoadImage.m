@@ -4,6 +4,9 @@ function appLoadImage(app, file)
 %   'Save for scan') are layered on the selected profile, as the batch run
 %   does, so reopening a scan restores its crop, rectangles and edits.
 
+    if ~appScoring(app, 'confirmDiscard')            % unsaved hand scores of the last scan
+        return
+    end
     appStatus(app, ['Loading ' file ' ...']);
     try
         im = imread(file);
@@ -50,7 +53,12 @@ function appLoadImage(app, file)
     for ax = [app.PlotAxes1 app.PlotAxes2 app.PlotAxes3]
         cla(ax);
     end
-    appViewItems(app, 'Scan', 'Scan');
+    appScoring(app, 'load');
+    if appScoring(app, 'active')
+        appScoring(app, 'enter');
+    else
+        appViewItems(app, 'Scan', 'Scan');
+    end
     appResults(app);
     appStatus(app, sprintf('Loaded %s. %s. Next: crop (Leaves tab), or Run all steps.', [name ext], source));
 end

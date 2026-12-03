@@ -3,7 +3,9 @@ function b = appBindings()
 %   b = appBindings() returns an N x 3 cell: component name, parameter path
 %   (lesionParameterSchema), and the analysis step that has to be rerun
 %   when it changes (lesionPipelineSteps). Every control listed uses the
-%   shared ParameterValueChanged callback; dropdown items come from the
+%   shared ParameterValueChanged callback (or, like the colour smoothing
+%   controls, a callback of its own that calls appParameterChanged);
+%   dropdown items come from the
 %   parameter's option list (lesionParameterSchemaMeta).
 
     b = {
@@ -12,6 +14,8 @@ function b = appBindings()
         'CalibrationLengthEditField', 'file.main.calibration.lengthMm',        'crop'
         'CropSubsampleCheckBox',      'process.main.crop.subsampleUse',        'crop'
         'CropKernelDropDown',         'process.main.crop.subsampleKernel',     'crop'
+        'CropColourSmoothCheckBox',   'process.main.crop.colourSmoothUse',     'crop'
+        'CropColourSigmaEditField',   'process.main.crop.colourSmoothSigma',   'crop'
         'ShadingCheckBox',            'process.background.shading.use',        'shading'
         'SegmentSDDropDown',          'leaf.segmentation.criteria.sdFactor',   'segment'
         'SegmentMinAreaCheckBox',     'leaf.segmentation.cleanup.minAreaUse',  'segment'
@@ -38,20 +42,6 @@ function b = appBindings()
         'AspectEditField',            'lesion.detection.scale.aspect',         'lesions'
         'CorrEditField',              'lesion.detection.threshold.correlation', 'lesions'
         'PeakEditField',              'lesion.detection.threshold.intensity',  'lesions'
-        'CriteriaUseCheckBox',        'cluster.main.criteria.use',             'criteria'
-        'CriteriaMethodDropDown',     'cluster.main.criteria.method',          'criteria'
-        'CriteriaChannelDropDown',    'cluster.main.criteria.channel',         'criteria'
-        'CriteriaSizeDropDown',       'cluster.main.criteria.size',            'criteria'
-        'KmeansUseCheckBox',          'cluster.main.kmeans.use',               'kmeans'
-        'KmeansModeDropDown',         'cluster.main.kmeans.mode',              'kmeans'
-        'KmeansClustersDropDown',     'cluster.main.kmeans.nClusters',         'kmeans'
-        'KmeansDistanceDropDown',     'cluster.main.kmeans.distance',          'kmeans'
-        'KmeansSamplingDropDown',     'cluster.main.kmeans.sampling',          'kmeans'
-        'KmeansCh1CheckBox',          'cluster.main.kmeans.channel1Use',       'kmeans'
-        'KmeansCh2CheckBox',          'cluster.main.kmeans.channel2Use',       'kmeans'
-        'KmeansCh3CheckBox',          'cluster.main.kmeans.channel3Use',       'kmeans'
-        'KmeansLesionCheckBox',       'cluster.main.kmeans.lesionUse',         'kmeans'
-        'KmeansCriteriaCheckBox',     'cluster.main.kmeans.criteriaUse',       'kmeans'
         };
     for k = 1:3
         c = sprintf('leaf.segmentation.criterion%d', k);

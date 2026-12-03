@@ -6,7 +6,7 @@ function steps = lesionPipelineSteps(from)
 %   ('edit' is part of 'segment' in the order.)
 
     steps = {'crop', 'reference', 'shading', 'segment', 'colour', 'process', ...
-             'lesions', 'criteria', 'kmeans'};
+             'lesions'};
     if nargin > 0
         if strcmp(from, 'edit')
             from = 'segment';

@@ -129,7 +129,7 @@ function step = stepOf(path)
     rules = {'file.', 'crop'; 'process.main.crop', 'crop'; 'process.main.reference', 'reference';
              'process.background', 'shading'; 'leaf.segmentation.edit', 'edit';
              'leaf.segmentation', 'segment'; 'leaf.colour', 'colour'; 'leaf.process', 'process';
-             'lesion.', 'lesions'; 'cluster.main.criteria', 'criteria'; 'cluster.main.kmeans', 'kmeans'};
+             'lesion.', 'lesions'};
     for k = 1:size(rules, 1)
         if startsWith(path, rules{k, 1})
             step = rules{k, 2};

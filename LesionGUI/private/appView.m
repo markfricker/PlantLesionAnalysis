@@ -5,7 +5,8 @@ function appView(app)
 %   ticked and both views the same size, zoom and pan move together.
 %   Outlines (when ticked): on the scan, the crop rectangle; on cropped
 %   images, the colour reference rectangles and mask edits; on aligned
-%   images, leaf numbers.
+%   images, leaf numbers. With the Scoring tab open, hand scores are drawn
+%   on crop views and clicks mark them (appScoring).
 
     cat = appViewCatalogue(app);
     views = {app.ViewAAxes, app.ViewADropDown, app.ViewALayerDropDown
@@ -40,10 +41,15 @@ function appView(app)
         delete(app.state.viewLink);
         app.state.viewLink = [];
     end
-    if app.LinkCheckBox.Value && ~isempty(sizes{1}) && isequal(sizes{1}, sizes{2})
+    % while scoring, view A is the overview and view B the detail: never linked
+    scoring = appScoring(app, 'active');
+    if app.LinkCheckBox.Value && ~scoring && ~isempty(sizes{1}) && isequal(sizes{1}, sizes{2})
         app.ViewBAxes.XLim = app.ViewAAxes.XLim;
         app.ViewBAxes.YLim = app.ViewAAxes.YLim;
         app.state.viewLink = linkprop([app.ViewAAxes app.ViewBAxes], {'XLim', 'YLim'});
+    end
+    if scoring
+        appScoring(app, 'views');                    % hand scores, clicks
     end
 end
 
