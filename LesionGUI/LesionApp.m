@@ -9,6 +9,8 @@ classdef LesionApp < matlab.apps.App
     properties (Access = public)
         MainScreen                      matlab.ui.Figure
         ImagecontrolsPanel              matlab.ui.container.Panel
+        BrightenSlider                  matlab.ui.control.Slider
+        BrightenLabel                   matlab.ui.control.Label
         ViewBLayerDropDown              matlab.ui.control.DropDown
         ViewBDropDown                   matlab.ui.control.DropDown
         FitButton                       matlab.ui.control.Button
@@ -492,8 +494,8 @@ classdef LesionApp < matlab.apps.App
             appAction(app, 'ScoreEraseButtonPushed', event)
         end
 
-        % Value changed function: OverlayCheckBox, ViewADropDown, 
-        % ...and 3 other components
+        % Value changed function: BrightenSlider, OverlayCheckBox, 
+        % ...and 4 other components
         function ViewDropDownValueChanged(app, event)
             appAction(app, 'ViewDropDownValueChanged', event)
         end

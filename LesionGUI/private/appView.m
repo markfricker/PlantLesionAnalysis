@@ -5,7 +5,8 @@ function appView(app)
 %   ticked and both views the same size, zoom and pan move together.
 %   Outlines (when ticked): on the scan, the crop rectangle; on cropped
 %   images, the colour reference rectangles and mask edits; on aligned
-%   images, leaf numbers. With the Scoring tab open, hand scores are drawn
+%   images, leaf numbers. 'Brighten' lifts dark areas of colour and scalar
+%   images (gamma 1 / (1 + value)), for display only. With the Scoring tab open, hand scores are drawn
 %   on crop views and clicks mark them (appScoring).
 
     cat = appViewCatalogue(app);
@@ -95,6 +96,18 @@ function im = viewImage(app, c, layer)
     end
     if strcmp(layer, 'invert')
         im = imcomplement(im);
+    end
+    % Brighten (display only): a gamma curve lifts dark leaf tissue while
+    % white paper stays white. Colour and scalar images only, not HSV,
+    % masks or labels.
+    b = app.BrightenSlider.Value;
+    if b > 0 && any(strcmp(c.kind, {'rgb', 'scalar'}))
+        g = 1 / (1 + b);
+        if isa(im, 'uint8')
+            im = intlut(im, uint8(round(255 * ((0:255) / 255) .^ g)));
+        else
+            im = max(im, 0) .^ g;
+        end
     end
 end
 

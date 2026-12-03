@@ -127,7 +127,9 @@ counted, and they are labelled training data for Phase 4
 (`lesionScoreStrokePixels`). Shift+click removes the mark or stroke nearest
 the click, **Erase area** removes everything inside a rectangle (both undo
 with Ctrl+Z), and clicks in the corner where the axes toolbar appears are
-ignored. Drawing a region or outline switches the toolbar zoom / pan off.
+ignored. For dark leaves, the **Brighten** slider (under the views, every
+tab) lifts dark areas of the displayed image; it changes the display only,
+not the analysis. Drawing a region or outline switches the toolbar zoom / pan off.
 The tab does not show the analysis' lesions while you score. **Evaluate**
 then runs the analysis if needed and compares it with the scores (precision,
 recall, F1, why each miss was missed); **Show on views** marks found (green

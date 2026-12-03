@@ -150,6 +150,16 @@ function testScoringTab(tc)
     tc.verifyNotEmpty(s.lesions.Outline{1});
     tc.verifyEqual(lesionScanToCrop([s.lesions.X(1) s.lesions.Y(1)], app.p), [150 150], 'AbsTol', 1e-9);
     tc.verifyNotEmpty(findobj(app.ViewBAxes, 'Tag', 'score'));    % marks drawn
+    h = findobj(app.ViewBAxes, 'Type', 'image');
+    before = mean(double(h.CData(:)));
+    app.BrightenSlider.Value = 2;                                % display only: brighter
+    app.ViewDropDownValueChanged([]);
+    h = findobj(app.ViewBAxes, 'Type', 'image');
+    tc.verifyGreaterThan(mean(double(h.CData(:))), before + 5);
+    tc.verifyNotEmpty(findobj(app.ViewBAxes, 'Tag', 'score'));    % marks redrawn
+    tc.verifyEqual(app.r.crop, lesionPipelineRun(tc.TestData.image, app.p, 'Until', 'crop').crop);
+    app.BrightenSlider.Value = 0;
+    app.ViewDropDownValueChanged([]);
     tc.verifyEqual(app.ScoreFileLabel.Text, 'unsaved changes');
 
     % region in the detail view; overview click moves the detail view
