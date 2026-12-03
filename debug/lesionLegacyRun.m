@@ -52,6 +52,16 @@ function ref = lesionLegacyRun(imageFile, p, varargin)
     end
     imageFile = absolutePath(imageFile);
     checkParameters(p);
+    % r6 calibrates only from a drawn line: give it the file's dpi as one
+    c = p.file.main.calibration;
+    if c.use && strcmp(c.source, 'dpi')
+        dpi = lesionImageDpi(imageFile);
+        p.file.main.calibration.use = ~isempty(dpi);
+        if ~isempty(dpi)
+            p.file.main.calibration.line = [1 1; 1 + dpi 1];
+            p.file.main.calibration.lengthMm = 25.4;
+        end
+    end
 
     root = fileparts(fileparts(mfilename('fullpath')));
     legacyDir = fullfile(root, 'legacy');

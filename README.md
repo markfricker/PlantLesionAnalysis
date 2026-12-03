@@ -31,7 +31,9 @@ the tabs: **1 File** (load a scan, profile, calibration, batch), **2 Leaves**
 (crop, colour reference, shading, leaf segmentation, mask edits), **3 Lesions**
 (leaf colour bands, alignment and vein removal, lesion detection), **4 Results**
 (tables, plots, export), **5 Scoring** (hand scores and comparison with the
-analysis, see below). "Save for scan"
+analysis, see below). Sizes are in mm from the dpi recorded in the scan
+(`file.main.calibration.source = 'dpi'`, the default); draw a line of known
+length instead for an image without one. "Save for scan"
 stores the scan's settings (crop, rectangles, edits, anything changed) as
 `<scan>_parameters.mat` beside it; reopening the scan or a batch run uses them.
 
@@ -65,7 +67,8 @@ lesionParameterSave('leaf1_parameters.mat', p);           % saves only what diff
   timings and memory use. Reference set: 20 rice scans (Guy11; 3, 5 and 7 DPI;
   reps 1–3; 800 dpi, A4) in `tests/reference/images/Rep 1..3`, each with its
   crop in `<name>_parameters.mat` (from `core/utils/lesionSuggestCrop`) on top of
-  the `configs/scan800dpi.mat` profile (calibration 25.4 mm per 800 pixels).
+  the `configs/scan800dpi.mat` profile (the scale, 25.4 mm per 800 pixels,
+  comes from the dpi in each file).
   Everything else is r6's defaults.
 - **Phase 1 (done):** the processing is in `core/` (`lesionPipelineRun`) and
   reproduces r6 exactly: all 81 r6 outputs on all 20 reference scans

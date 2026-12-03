@@ -57,24 +57,15 @@ function appAction(app, callback, event)
             pos = appDraw(app, 'line', 'scan', event, 'Draw a line of known length on the scan');
             if isempty(pos), return, end
             change(app, struct('file', struct('main', struct('calibration', ...
-                struct('use', true, 'line', pos)))), 'crop');
+                struct('use', true, 'source', 'line', 'line', pos)))), 'crop');
         case 'CalibrationDpiButtonPushed'
             if ~hasImage(app), return, end
-            try
-                info = imfinfo(app.state.imageFile);
-                dpi = info(1).XResolution;
-                unit = info(1).ResolutionUnit;
-            catch
-                dpi = [];
-            end
-            if isempty(dpi) || ~any(strcmpi(unit, {'Inch', 'Centimeter'}))
+            if isempty(app.r.dpi)
                 appAlert(app, 'The image has no resolution (dpi) information.');
                 return
             end
-            mm = 25.4;
-            if strcmpi(unit, 'Centimeter'), mm = 10; end
             change(app, struct('file', struct('main', struct('calibration', ...
-                struct('use', true, 'line', [1 1; 1 + dpi 1], 'lengthMm', mm)))), 'crop');
+                struct('use', true, 'source', 'dpi')))), 'crop');
 
         % ---------------- batch -------------------------------------------------------
         case 'BatchFolderButtonPushed'

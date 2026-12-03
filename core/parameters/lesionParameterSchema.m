@@ -30,9 +30,12 @@ s = struct();
 % for display and rotates the crop by 90 degrees.
 s.file.main.load.rotate = false;
 
-% r6 Calibrate button: a line drawn on the image and its length in mm.
-% With use = false the calibration stays at r6's default of 1 mm/pixel.
-s.file.main.calibration.use = false;
+% Image scale. source = 'dpi' takes it from the resolution recorded in the
+% image file (lesionImageDpi); 'line' from a line of known length drawn on
+% the image (r6's Calibrate button). With use = false, or no dpi in the
+% file, sizes stay in pixels (r6's default of 1 mm/pixel).
+s.file.main.calibration.use = true;
+s.file.main.calibration.source = 'dpi';     % 'dpi' | 'line'
 s.file.main.calibration.line = [];          % 2x2 [x1 y1; x2 y2], pixels
 s.file.main.calibration.lengthMm = 1;
 

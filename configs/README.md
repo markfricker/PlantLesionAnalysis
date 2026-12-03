@@ -9,7 +9,7 @@ layering as AnalyzER.
 
 | Profile | Use |
 |---|---|
-| `scan800dpi.mat` | 800 dpi A4 scans: calibration 25.4 mm per 800 pixels |
+| `scan800dpi.mat` | 800 dpi A4 scans: the factory defaults (the scale comes from the dpi in each file) |
 | `scan800dpi_jpeg.mat` | the same, plus colour smoothing (`process.main.crop.colourSmoothUse`) for scans that went through JPEG compression, such as the 2026 reference set |
 
 ## Format

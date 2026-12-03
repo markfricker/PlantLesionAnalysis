@@ -26,6 +26,7 @@ function testAllOptionalSteps(tc)
     % calibration, crop, all three reference rectangles, shading, edits
     p = lesionParameterSchema();
     p.file.main.calibration.use = true;
+    p.file.main.calibration.source = 'line';
     p.file.main.calibration.line = [10 10; 110 40];
     p.file.main.calibration.lengthMm = 5;
     p.process.main.crop.roi = [20 30 640 840];

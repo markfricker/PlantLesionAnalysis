@@ -13,6 +13,9 @@ function r = lesionPipelineRun(im, p, varargin)
 %   r6's local criteria and k-means clustering steps are not included.
 %
 %   r fields (r6 names in brackets):
+%     dpi               resolution recorded in the image file ([] if none,
+%                       or when im is an array: then the scale comes only
+%                       from a drawn calibration line)
 %     mmPerPixel        [calib]
 %     crop, hsv         cropped RGB and its HSV (V shading-corrected if on) [crop, HSI]
 %     colourRef/Sd      colour reference means / SDs [colour_ref/_sd]
@@ -59,11 +62,13 @@ function r = lesionPipelineRun(im, p, varargin)
 
     log = cell(0, 3);
     t0 = tic;
+    dpi = [];
     if ischar(im) || isstring(im)
+        dpi = lesionImageDpi(char(im));
         [im, p] = readScan(char(im), p);
         log(end+1, :) = {'load', toc(t0), memUsedMB()};
     end
-    r = struct('image', im);
+    r = struct('image', im, 'dpi', dpi);
     clear im
     for step = lesionPipelineSteps()
         t0 = tic;

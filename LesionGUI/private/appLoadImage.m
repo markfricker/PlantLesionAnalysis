@@ -21,7 +21,7 @@ function appLoadImage(app, file)
     if ~isa(im, 'uint8')
         im = im2uint8(im);
     end
-    app.r = struct('image', im);
+    app.r = struct('image', im, 'dpi', lesionImageDpi(file));
     app.state.imageFile = file;
     app.state.done = {};
     app.state.editUndo = {};

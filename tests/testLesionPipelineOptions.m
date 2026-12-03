@@ -6,7 +6,9 @@ function tests = testLesionPipelineOptions
 %     reading the whole image;
 %   - r6's 'enhanced' image made on demand has the expected channels;
 %   - colour smoothing (for JPEG scans) removes colour blocks, keeps
-%     brightness, and when off leaves the crop as r6 makes it.
+%     brightness, and when off leaves the crop as r6 makes it;
+%   - the scale comes from the file's dpi by default, from a drawn line
+%     when asked, and stays 1 mm per pixel with neither.
 %   (Identity with r6 itself is tested by testLesionAgainstLegacy and
 %   testLesionReferenceScans.)
     tests = functiontests(localfunctions);
@@ -84,4 +86,29 @@ function testColourSmoothing(tc)
     tc.verifyLessThan(edgeOn, 0.5 * edgeOff, 'colour blocks smoothed');
     r = lesionPipelineRun(noisy, p);                                % the rest of the pipeline runs
     tc.verifyTrue(istable(r.lesionTable));
+end
+
+function testScaleFromDpi(tc)
+    p = tc.TestData.p;
+    im = tc.TestData.image;
+    d = fileparts(tc.TestData.tif);
+    tif = fullfile(d, 'scan600.tif');
+    imwrite(im, tif, 'Resolution', 600);
+    png = fullfile(d, 'scan.png');
+    imwrite(im, png);                                   % no resolution recorded
+    tc.verifyEqual(lesionImageDpi(tif), 600);
+    tc.verifyEmpty(lesionImageDpi(png));
+    r = lesionPipelineRun(tif, p, 'Until', 'crop');
+    tc.verifyEqual(r.dpi, 600);
+    tc.verifyEqual(r.mmPerPixel, 25.4 / 600, 'RelTol', 1e-12);
+    tc.verifyEqual(lesionPipelineRun(png, p, 'Until', 'crop').mmPerPixel, 1, 'no dpi: pixels');
+    tc.verifyEqual(lesionPipelineRun(im, p, 'Until', 'crop').mmPerPixel, 1, 'an array has no dpi');
+    q = p;
+    q.file.main.calibration.source = 'line';
+    q.file.main.calibration.line = [10 10; 110 10];
+    q.file.main.calibration.lengthMm = 5;
+    tc.verifyEqual(lesionPipelineRun(tif, q, 'Until', 'crop').mmPerPixel, 0.05, 'RelTol', 1e-12);
+    q = p;
+    q.file.main.calibration.use = false;
+    tc.verifyEqual(lesionPipelineRun(tif, q, 'Until', 'crop').mmPerPixel, 1);
 end

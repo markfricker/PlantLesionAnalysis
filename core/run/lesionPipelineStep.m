@@ -5,7 +5,8 @@ function r = lesionPipelineStep(r, p, step)
 %   app runs steps one at a time this way; lesionPipelineRun runs them all
 %   in order. Steps, in order, and what each needs from r:
 %
-%     'crop'       r.image (loaded RGB)  ->  mmPerPixel, crop, hsv
+%     'crop'       r.image (loaded RGB), ->  mmPerPixel, crop, hsv
+%                  r.dpi (file's, if any)
 %     'reference'  crop                  ->  colourRef, colourSd
 %     'shading'    crop, colourRef       ->  hsv (recomputed from crop, then
 %                                            shading-corrected if on), shading
@@ -26,7 +27,9 @@ function r = lesionPipelineStep(r, p, step)
 
     switch step
         case 'crop'
-            r.mmPerPixel = lesionCalibrationRun(p.file.main.calibration);
+            dpi = [];
+            if isfield(r, 'dpi'), dpi = r.dpi; end
+            r.mmPerPixel = lesionCalibrationRun(p.file.main.calibration, dpi);
             [r.crop, r.hsv] = lesionCropRun(r.image, p.process.main.crop, p.file.main.load.rotate);
             r.shading = [];
 

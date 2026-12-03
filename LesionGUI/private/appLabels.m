@@ -6,9 +6,17 @@ function appLabels(app)
 
     % calibration
     c = p.file.main.calibration;
-    if c.use && ~isempty(c.line)
-        app.CalibrationResultLabel.Text = sprintf('%.5g mm per pixel (%.0f dpi)', ...
-            lesionCalibrationRun(c), 25.4 / lesionCalibrationRun(c));
+    dpi = [];
+    if isstruct(r) && isfield(r, 'dpi'), dpi = r.dpi; end
+    mm = lesionCalibrationRun(c, dpi);
+    if c.use && strcmp(c.source, 'dpi') && ~isempty(dpi)
+        app.CalibrationResultLabel.Text = sprintf('%.5g mm per pixel (%.0f dpi, from the file)', mm, dpi);
+    elseif c.use && strcmp(c.source, 'line') && ~isempty(c.line)
+        app.CalibrationResultLabel.Text = sprintf('%.5g mm per pixel (%.0f dpi, drawn line)', mm, 25.4 / mm);
+    elseif c.use && strcmp(c.source, 'dpi') && isstruct(r) && isfield(r, 'image')
+        app.CalibrationResultLabel.Text = 'No dpi in the file: draw a line of known length';
+    elseif c.use && strcmp(c.source, 'dpi')
+        app.CalibrationResultLabel.Text = 'Scale from the image dpi';
     elseif c.use
         app.CalibrationResultLabel.Text = 'Draw a line of known length, or use the image dpi';
     else

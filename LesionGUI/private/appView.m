@@ -117,7 +117,7 @@ function outlines(app, ax, c)
     if strcmp(c.space, 'scan')
         rect(ax, p.process.main.crop.roi, 'y');
         line = p.file.main.calibration.line;
-        if ~isempty(line)
+        if ~isempty(line) && strcmp(p.file.main.calibration.source, 'line')
             plot(ax, line(:, 1), line(:, 2), 'm-', 'LineWidth', 1.5);
         end
     elseif any(strcmp(c.field, {'crop', 'hsv', 'leafMask', 'leafMaskUnedited', 'shading'}))
