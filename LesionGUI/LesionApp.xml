@@ -11,7 +11,7 @@
             </UIAxes>
             <UIAxes name='ViewBAxes'>
                 <FontSize>10</FontSize>
-                <Position>[1015 391 575 560]</Position>
+                <Position>[1015 391 580 560]</Position>
             </UIAxes>
             <UIAxes name='PlotAxes1'>
                 <FontSize>10</FontSize>

@@ -35,21 +35,34 @@ function appView(app)
         end
         title(ax, cat(k).name, 'FontSize', 10, 'FontWeight', 'normal');
     end
-    % linkprop, not linkaxes: linkaxes on UIAxes waits for the window to be
-    % drawn, which never happens when the app runs hidden (tests, -batch)
-    if isfield(app.state, 'viewLink') && ~isempty(app.state.viewLink)
-        delete(app.state.viewLink);
-        app.state.viewLink = [];
+    % Linked views share the region asked for (lesionAxesFill's 'want'), and
+    % each fits it to its own box. Linking the limits themselves (linkprop)
+    % made two boxes of slightly different shape widen each other's view
+    % for ever.
+    for ax = [app.ViewAAxes app.ViewBAxes]
+        if isappdata(ax, 'lesionAxesFillAfter')
+            rmappdata(ax, 'lesionAxesFillAfter');
+        end
     end
     % while scoring, view A is the overview and view B the detail: never linked
     scoring = appScoring(app, 'active');
     if app.LinkCheckBox.Value && ~scoring && ~isempty(sizes{1}) && isequal(sizes{1}, sizes{2})
-        app.ViewBAxes.XLim = app.ViewAAxes.XLim;
-        app.ViewBAxes.YLim = app.ViewAAxes.YLim;
-        app.state.viewLink = linkprop([app.ViewAAxes app.ViewBAxes], {'XLim', 'YLim'});
+        a = app.ViewAAxes;
+        b = app.ViewBAxes;
+        setappdata(a, 'lesionAxesFillAfter', @() follow(a, b));
+        setappdata(b, 'lesionAxesFillAfter', @() follow(b, a));
+        follow(a, b);
     end
     if scoring
         appScoring(app, 'views');                    % hand scores, clicks
+    end
+end
+
+function follow(src, dst)
+% show in dst the region src was asked to show (after a zoom / pan of src)
+    w = getappdata(src, 'lesionAxesFillWant');
+    if isvalid(dst) && ~isempty(w) && ~isequal(w, getappdata(dst, 'lesionAxesFillWant'))
+        lesionAxesFill(dst, w(1:2), w(3:4));
     end
 end
 
