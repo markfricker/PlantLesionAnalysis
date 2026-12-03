@@ -27,29 +27,88 @@
                         <Children>
                             <Panel name='ImageFilePanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 775 390 130]</Position>
+                                <Position>[10 555 390 350]</Position>
                                 <Title>'Image'</Title>
                                 <Children>
+                                    <Button name='ImageFolderButton'>
+                                        <ButtonPushedFcn>ImageFolderButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 300 80 23]</Position>
+                                        <Text>'Folder...'</Text>
+                                    </Button>
+                                    <Label name='ImageFolderLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[95 300 285 22]</Position>
+                                        <Text>''</Text>
+                                    </Label>
+                                    <Label name='ImageInFolderLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 275 170 22]</Position>
+                                        <Text>'In folder (double-click to add)'</Text>
+                                    </Label>
+                                    <Label name='ImageSelectedLabel'>
+                                        <FontSize>11</FontSize>
+                                        <Position>[210 275 170 22]</Position>
+                                        <Text>'Selected (click to load)'</Text>
+                                    </Label>
+                                    <ListBox name='ImageInFolderListBox'>
+                                        <FontSize>11</FontSize>
+                                        <Items>{}</Items>
+                                        <Multiselect>'on'</Multiselect>
+                                        <Position>[10 135 170 140]</Position>
+                                        <Value>{}</Value>
+                                    </ListBox>
+                                    <ListBox name='ImageSelectedListBox'>
+                                        <FontSize>11</FontSize>
+                                        <Items>{}</Items>
+                                        <Position>[210 135 170 140]</Position>
+                                        <Value>{}</Value>
+                                        <ValueChangedFcn>ImageSelectedListBoxValueChanged</ValueChangedFcn>
+                                    </ListBox>
+                                    <Button name='ImageAddButton'>
+                                        <ButtonPushedFcn>ImageAddButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[10 105 80 23]</Position>
+                                        <Text>'Add'</Text>
+                                    </Button>
+                                    <Button name='ImageAddAllButton'>
+                                        <ButtonPushedFcn>ImageAddAllButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[100 105 80 23]</Position>
+                                        <Text>'Add all'</Text>
+                                    </Button>
+                                    <Button name='ImageRemoveButton'>
+                                        <ButtonPushedFcn>ImageRemoveButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[210 105 80 23]</Position>
+                                        <Text>'Remove'</Text>
+                                    </Button>
+                                    <Button name='ImageRemoveAllButton'>
+                                        <ButtonPushedFcn>ImageRemoveAllButtonPushed</ButtonPushedFcn>
+                                        <FontSize>11</FontSize>
+                                        <Position>[300 105 80 23]</Position>
+                                        <Text>'Remove all'</Text>
+                                    </Button>
                                     <Button name='LoadImageButton'>
                                         <ButtonPushedFcn>LoadImageButtonPushed</ButtonPushedFcn>
                                         <FontSize>11</FontSize>
-                                        <Position>[10 75 110 23]</Position>
+                                        <Position>[10 70 110 23]</Position>
                                         <Text>'Load image...'</Text>
                                     </Button>
                                     <Label name='ImageFileLabel'>
                                         <FontSize>11</FontSize>
-                                        <Position>[130 75 250 22]</Position>
+                                        <Position>[130 70 250 22]</Position>
                                         <Text>''</Text>
                                     </Label>
                                     <CheckBox name='RotateCheckBox'>
                                         <FontSize>11</FontSize>
-                                        <Position>[10 45 100 22]</Position>
+                                        <Position>[10 40 100 22]</Position>
                                         <Text>'Rotate 90'</Text>
                                         <ValueChangedFcn>ParameterValueChanged</ValueChangedFcn>
                                     </CheckBox>
                                     <Label name='ImageSizeLabel'>
                                         <FontSize>11</FontSize>
-                                        <Position>[130 45 250 22]</Position>
+                                        <Position>[130 40 250 22]</Position>
                                         <Text>''</Text>
                                     </Label>
                                     <Button name='RunAllButton'>
@@ -67,7 +126,7 @@
                             </Panel>
                             <Panel name='ParametersPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 625 390 140]</Position>
+                                <Position>[10 405 390 140]</Position>
                                 <Title>'Parameters'</Title>
                                 <Children>
                                     <Label name='ProfileLabel'>
@@ -119,7 +178,7 @@
                             </Panel>
                             <Panel name='CalibrationPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 485 390 130]</Position>
+                                <Position>[10 265 390 130]</Position>
                                 <Title>'Calibration'</Title>
                                 <Children>
                                     <CheckBox name='CalibrationUseCheckBox'>
@@ -161,24 +220,13 @@
                             </Panel>
                             <Panel name='BatchPanel'>
                                 <FontSize>11</FontSize>
-                                <Position>[10 315 390 160]</Position>
+                                <Position>[10 125 390 130]</Position>
                                 <Title>'Batch'</Title>
                                 <Children>
-                                    <Button name='BatchFolderButton'>
-                                        <ButtonPushedFcn>BatchFolderButtonPushed</ButtonPushedFcn>
-                                        <FontSize>11</FontSize>
-                                        <Position>[10 110 80 23]</Position>
-                                        <Text>'Folder...'</Text>
-                                    </Button>
-                                    <Label name='BatchFolderLabel'>
-                                        <FontSize>11</FontSize>
-                                        <Position>[95 110 285 22]</Position>
-                                        <Text>''</Text>
-                                    </Label>
                                     <Label name='BatchNoteLabel'>
                                         <FontSize>11</FontSize>
                                         <Position>[10 80 370 22]</Position>
-                                        <Text>'Profile above + each scan''s _parameters.mat'</Text>
+                                        <Text>'Runs the Selected images: profile + each scan''s _parameters.mat'</Text>
                                     </Label>
                                     <CheckBox name='BatchOverlayCheckBox'>
                                         <FontSize>11</FontSize>

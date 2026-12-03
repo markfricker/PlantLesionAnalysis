@@ -9,9 +9,6 @@ classdef LesionApp < matlab.apps.App
     properties (Access = public)
         MainScreen                      matlab.ui.Figure
         Panel_2                         matlab.ui.container.Panel
-        PlotAxes3                       matlab.ui.control.UIAxes
-        PlotAxes2                       matlab.ui.control.UIAxes
-        PlotAxes1                       matlab.ui.control.UIAxes
         ImagecontrolsPanel              matlab.ui.container.Panel
         BrightenSlider                  matlab.ui.control.Slider
         BrightenLabel                   matlab.ui.control.Label
@@ -30,8 +27,6 @@ classdef LesionApp < matlab.apps.App
         BatchRunButton                  matlab.ui.control.Button
         BatchOverlayCheckBox            matlab.ui.control.CheckBox
         BatchNoteLabel                  matlab.ui.control.Label
-        BatchFolderLabel                matlab.ui.control.Label
-        BatchFolderButton               matlab.ui.control.Button
         CalibrationPanel                matlab.ui.container.Panel
         CalibrationResultLabel          matlab.ui.control.Label
         CalibrationLengthEditField      matlab.ui.control.NumericEditField
@@ -55,6 +50,16 @@ classdef LesionApp < matlab.apps.App
         RotateCheckBox                  matlab.ui.control.CheckBox
         ImageFileLabel                  matlab.ui.control.Label
         LoadImageButton                 matlab.ui.control.Button
+        ImageRemoveAllButton            matlab.ui.control.Button
+        ImageRemoveButton               matlab.ui.control.Button
+        ImageAddAllButton               matlab.ui.control.Button
+        ImageAddButton                  matlab.ui.control.Button
+        ImageSelectedListBox            matlab.ui.control.ListBox
+        ImageInFolderListBox            matlab.ui.control.ListBox
+        ImageSelectedLabel              matlab.ui.control.Label
+        ImageInFolderLabel              matlab.ui.control.Label
+        ImageFolderLabel                matlab.ui.control.Label
+        ImageFolderButton               matlab.ui.control.Button
         LeavesTab                       matlab.ui.container.Tab
         EditPanel                       matlab.ui.container.Panel
         EditCountLabel                  matlab.ui.control.Label
@@ -196,6 +201,9 @@ classdef LesionApp < matlab.apps.App
         ScoreScorerEditField            matlab.ui.control.EditField
         ScoreScorerLabel                matlab.ui.control.Label
         Panel                           matlab.ui.container.Panel
+        PlotAxes3                       matlab.ui.control.UIAxes
+        PlotAxes2                       matlab.ui.control.UIAxes
+        PlotAxes1                       matlab.ui.control.UIAxes
         ViewBAxes                       matlab.ui.control.UIAxes
         ViewAAxes                       matlab.ui.control.UIAxes
     end
@@ -218,6 +226,36 @@ classdef LesionApp < matlab.apps.App
         function MainScreenCloseRequest(app, event)
             appClose(app)
             delete(app)
+        end
+
+        % Button pushed function: ImageFolderButton
+        function ImageFolderButtonPushed(app, event)
+            appAction(app, 'ImageFolderButtonPushed', event)
+        end
+
+        % Button pushed function: ImageAddButton
+        function ImageAddButtonPushed(app, event)
+            appAction(app, 'ImageAddButtonPushed', event)
+        end
+
+        % Button pushed function: ImageAddAllButton
+        function ImageAddAllButtonPushed(app, event)
+            appAction(app, 'ImageAddAllButtonPushed', event)
+        end
+
+        % Button pushed function: ImageRemoveButton
+        function ImageRemoveButtonPushed(app, event)
+            appAction(app, 'ImageRemoveButtonPushed', event)
+        end
+
+        % Button pushed function: ImageRemoveAllButton
+        function ImageRemoveAllButtonPushed(app, event)
+            appAction(app, 'ImageRemoveAllButtonPushed', event)
+        end
+
+        % Value changed function: ImageSelectedListBox
+        function ImageSelectedListBoxValueChanged(app, event)
+            appAction(app, 'ImageSelectedListBoxValueChanged', event)
         end
 
         % Button pushed function: LoadImageButton
@@ -274,11 +312,6 @@ classdef LesionApp < matlab.apps.App
         % Button pushed function: CalibrationDpiButton
         function CalibrationDpiButtonPushed(app, event)
             appAction(app, 'CalibrationDpiButtonPushed', event)
-        end
-
-        % Button pushed function: BatchFolderButton
-        function BatchFolderButtonPushed(app, event)
-            appAction(app, 'BatchFolderButtonPushed', event)
         end
 
         % Value changed function: BatchOverlayCheckBox

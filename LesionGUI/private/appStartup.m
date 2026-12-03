@@ -11,7 +11,7 @@ function appStartup(app)
         'imageFile', '', ...            % loaded scan
         'paramFile', '', ...            % parameter file the current settings came from
         'profileFile', '', ...          % profile (configs/*.mat) or '' for defaults
-        'batchFolder', '', ...
+        'imageFolder', '', ...          % folder listed in the File tab's 'In folder'
         'done', {{}}, ...               % steps whose results match app.p
         'seconds', struct(), ...        % time of the last run of each step
         'editUndo', {{}}, ...           % previous edit lists, for Undo
@@ -41,11 +41,22 @@ function appStartup(app)
     app.ScoreSummaryTable.ColumnName = {'Measure', 'Value'};
     app.ScoreSummaryTable.ColumnWidth = {250, 'auto'};
     app.MainScreen.WindowKeyPressFcn = @(~, ev) appScoring(app, 'key', ev);   % scoring keys 1-5, Ctrl+Z
+    % image views: the axes toolbar (zoom, pan, restore) always shown;
+    % plot axes: none (cla 'reset' brings it back, so the plot functions
+    % hide it again after each reset)
     for ax = [app.ViewAAxes, app.ViewBAxes]
         axis(ax, 'off');
         ax.Toolbar.Visible = 'on';
+        ax.Toolbar.Expanded = 'on';
         disableDefaultInteractivity(ax);
     end
+    for ax = [app.PlotAxes1, app.PlotAxes2, app.PlotAxes3]
+        ax.Toolbar.Visible = 'off';
+    end
+    % image lists: a double-click in 'In folder' adds the scan to Selected
+    app.ImageInFolderListBox.DoubleClickedFcn = @(~, ~) appImageList(app, 'add', []);
+    app.ImageInFolderListBox.ItemsData = {};
+    app.ImageSelectedListBox.ItemsData = {};
     title(app.PlotAxes1, ''); title(app.PlotAxes2, ''); title(app.PlotAxes3, '');
 
     appScoring(app, 'load');                        % no scan yet: empty scores

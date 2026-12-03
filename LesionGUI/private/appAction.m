@@ -6,6 +6,8 @@ function appAction(app, callback, event)
 %   Scripting hook: actions that open a file dialog or wait for drawing
 %   accept the answer in place of the event, e.g.
 %       app.LoadImageButtonPushed('D:\scans\leaf1.tiff')
+%       app.ImageFolderButtonPushed('D:\scans')
+%       app.ImageAddButtonPushed({'leaf1.tiff', 'leaf2.tiff'})
 %       app.CropDrawButtonPushed([200 900 2100 8300])     % [x y w h]
 %       app.EditDelLineButtonPushed([100 100; 600 100])  % vertices
 
@@ -16,6 +18,18 @@ function appAction(app, callback, event)
             if ~isempty(f), appLoadImage(app, f); end
         case 'RunAllButtonPushed'
             appRunTo(app, 'lesions');
+        case 'ImageFolderButtonPushed'
+            appImageList(app, 'folder', event);
+        case 'ImageAddButtonPushed'
+            appImageList(app, 'add', event);
+        case 'ImageAddAllButtonPushed'
+            appImageList(app, 'addAll', event);
+        case 'ImageRemoveButtonPushed'
+            appImageList(app, 'remove', event);
+        case 'ImageRemoveAllButtonPushed'
+            appImageList(app, 'removeAll', event);
+        case 'ImageSelectedListBoxValueChanged'
+            appImageList(app, 'select', event);
 
         % ---------------- parameters -------------------------------------------
         case 'ProfileDropDownValueChanged'
@@ -68,12 +82,6 @@ function appAction(app, callback, event)
                 struct('use', true, 'source', 'dpi')))), 'crop');
 
         % ---------------- batch -------------------------------------------------------
-        case 'BatchFolderButtonPushed'
-            f = fileFromEvent(event, @() folderDialog());
-            if ~isempty(f)
-                app.state.batchFolder = f;
-                app.BatchFolderLabel.Text = f;
-            end
         case 'BatchOverlayCheckBoxValueChanged'
             % read when the batch runs
         case 'BatchRunButtonPushed'
@@ -181,12 +189,6 @@ function f = fileFromEvent(event, dialog)
     if ischar(name)
         f = fullfile(folder, name);
     end
-end
-
-function [name, folder] = folderDialog()
-    folder = uigetdir('', 'Folder of scans');
-    name = '';
-    if ischar(folder), name = ''; else, folder = 0; name = 0; end
 end
 
 function s = shortName(f)

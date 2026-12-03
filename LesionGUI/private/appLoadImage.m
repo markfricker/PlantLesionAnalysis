@@ -60,5 +60,6 @@ function appLoadImage(app, file)
         appViewItems(app, 'Scan', 'Scan');
     end
     appResults(app);
+    appImageList(app, 'loaded', file);
     appStatus(app, sprintf('Loaded %s. %s. Next: crop (Leaves tab), or Run all steps.', [name ext], source));
 end

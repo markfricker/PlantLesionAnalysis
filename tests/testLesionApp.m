@@ -122,8 +122,26 @@ function testParametersSavedForScanAndBatch(tc)
     app.LoadImageButtonPushed(tc.TestData.image);
     tc.verifyEqual(app.p.process.main.crop.roi, [20 30 640 840]);
 
-    % batch over the folder uses that file for scan1 and defaults for scan2
-    app.BatchFolderButtonPushed(tc.TestData.folder);
+    % the image lists: the folder's two scans; loading added scan1 to Selected
+    app.ImageFolderButtonPushed(tc.TestData.folder);
+    tc.verifyEqual(app.ImageInFolderListBox.Items, {'scan1.png', 'scan2.png'});
+    tc.verifyEqual(app.ImageSelectedListBox.Items, {'scan1.png'});
+    tc.verifyEqual(app.ImageSelectedListBox.Value, tc.TestData.image);
+    app.ImageRemoveAllButtonPushed([]);
+    app.ImageAddButtonPushed({'scan2.png'});
+    tc.verifyEqual(app.ImageSelectedListBox.Items, {'scan2.png'});
+    app.ImageAddAllButtonPushed([]);
+    tc.verifyEqual(app.ImageSelectedListBox.Items, {'scan2.png', 'scan1.png'});
+    % a click in Selected loads that scan
+    app.ImageSelectedListBox.Value = app.ImageSelectedListBox.ItemsData{1};
+    app.ImageSelectedListBoxValueChanged([]);
+    tc.verifyEqual(app.state.imageFile, fullfile(tc.TestData.folder, 'scan2.png'));
+    app.ImageSelectedListBox.Value = app.ImageSelectedListBox.ItemsData{2};
+    app.ImageRemoveButtonPushed([]);
+    tc.verifyEqual(app.ImageSelectedListBox.Items, {'scan2.png'});
+    app.ImageAddAllButtonPushed([]);
+
+    % batch over the Selected scans uses that file for scan1 and defaults for scan2
     app.BatchRunButtonPushed([]);
     s = app.ResultsTable.Data;
     tc.verifyEqual(height(s), 2);

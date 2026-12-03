@@ -27,7 +27,9 @@ an App Designer front end, with a schema-based parameter system.
 ## Running an analysis
 
 In the app: `openProject('PlantLesionAnalysis.prj'); LesionApp`. Work through
-the tabs: **1 File** (load a scan, profile, calibration, batch), **2 Leaves**
+the tabs: **1 File** (scans: Folder... lists a folder's scans, Add / Add all
+put them in the Selected list, a click there loads one, and Run batch runs
+them all, as in AnalyzER; profile, calibration), **2 Leaves**
 (crop, colour reference, shading, leaf segmentation, mask edits), **3 Lesions**
 (leaf colour bands, alignment and vein removal, lesion detection), **4 Results**
 (tables, plots, export), **Ground Truth** (hand scores and comparison with the
