@@ -1,0 +1,109 @@
+function appImageList(app, what, event)
+%APPIMAGELIST  The File tab's image lists (as AnalyzER's): a folder's scans
+%   and the Selected images, which are loaded with a click and run by
+%   Run batch.
+%   appImageList(app, what, event), what:
+%     'folder'     choose a folder (event: its path, for scripting) and list
+%                  its scans in 'In folder'
+%     'add'        add the highlighted 'In folder' scans to Selected (event:
+%                  a cell array of file names or paths, for scripting)
+%     'addAll'     add every 'In folder' scan
+%     'remove'     remove the highlighted Selected scan
+%     'removeAll'  empty Selected
+%     'select'     load the Selected scan clicked
+%     'loaded'     after a scan is loaded (event: its file): add it to
+%                  Selected and highlight it
+%   Lists show file names; their ItemsData are the full paths. Scans are
+%   the folder's .tif/.tiff/.png/.jpg/.jpeg files (not subfolders), but
+%   not images the app or the batch write (*_overlay, *_leafmask,
+%   *_lesionmask).
+
+    in = app.ImageInFolderListBox;
+    sel = app.ImageSelectedListBox;
+    switch what
+        case 'folder'
+            if ischar(event) || isstring(event)
+                d = char(event);
+            else
+                d = uigetdir(app.state.imageFolder, 'Folder of scans');
+                figure(app.MainScreen);
+                if ~ischar(d), return, end
+            end
+            app.state.imageFolder = d;
+            app.ImageFolderLabel.Text = d;
+            app.ImageFolderLabel.Tooltip = d;
+            files = scans(d);
+            [~, n, e] = cellfun(@fileparts, files, 'UniformOutput', false);
+            in.Items = strcat(n, e);
+            in.ItemsData = files;
+            in.Value = {};
+            appStatus(app, sprintf('%d scans in %s', numel(files), d));
+        case 'add'
+            files = in.Value;
+            if iscell(event) && ~isempty(event)
+                files = cellfun(@(f) pick(in, f), event, 'UniformOutput', false);
+            end
+            addFiles(sel, files);
+        case 'addAll'
+            addFiles(sel, in.ItemsData);
+        case 'remove'
+            if isempty(sel.Items) || isempty(sel.Value), return, end
+            k = find(strcmp(sel.ItemsData, sel.Value), 1);
+            keep = true(1, numel(sel.Items));
+            keep(k) = false;
+            sel.Items = sel.Items(keep);
+            sel.ItemsData = sel.ItemsData(keep);
+            if ~isempty(sel.Items)
+                sel.Value = sel.ItemsData{min(k, numel(sel.Items))};
+            end
+        case 'removeAll'
+            sel.Items = {};
+            sel.ItemsData = {};
+        case 'select'
+            f = sel.Value;
+            if isempty(f) || strcmp(f, app.state.imageFile), return, end
+            appLoadImage(app, f);
+            if ~strcmp(app.state.imageFile, f)          % not loaded (cancelled, or an error)
+                showLoaded(app);
+            end
+        case 'loaded'
+            addFiles(sel, {char(event)});
+            showLoaded(app);
+    end
+end
+
+function addFiles(sel, files)
+% add files (full paths) not already in the Selected list, in order
+    files = cellstr(files);
+    files = files(~ismember(files, sel.ItemsData));
+    if isempty(files), return, end
+    [~, n, e] = cellfun(@fileparts, files, 'UniformOutput', false);
+    sel.Items = [sel.Items, reshape(strcat(n, e), 1, [])];
+    sel.ItemsData = [sel.ItemsData, reshape(files, 1, [])];
+end
+
+function showLoaded(app)
+% highlight the loaded scan in Selected, if it is listed
+    sel = app.ImageSelectedListBox;
+    if any(strcmp(sel.ItemsData, app.state.imageFile))
+        sel.Value = app.state.imageFile;
+    end
+end
+
+function f = pick(in, f)
+% a file name in the folder list, or a path, as a full path
+    k = find(strcmp(in.Items, f), 1);
+    if ~isempty(k), f = in.ItemsData{k}; end
+end
+
+function files = scans(d)
+    files = {};
+    for e = {'*.tif', '*.tiff', '*.png', '*.jpg', '*.jpeg'}
+        l = dir(fullfile(d, e{1}));
+        files = [files, fullfile(d, {l.name})]; %#ok<AGROW>
+    end
+    files = unique(files);                       % *.tif also matches .tiff on Windows
+    [~, n] = cellfun(@fileparts, files, 'UniformOutput', false);
+    written = endsWith(n, {'_overlay', '_leafmask', '_lesionmask'}, 'IgnoreCase', true);
+    files = files(~written);
+end

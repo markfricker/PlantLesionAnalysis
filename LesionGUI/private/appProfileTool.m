@@ -38,7 +38,7 @@ function appProfileTool(app, event)
         cx = x - cols(1) + 1;
 
         ax = [app.PlotAxes1 app.PlotAxes2 app.PlotAxes3];
-        for a = ax, cla(a, 'reset'); end
+        for a = ax, cla(a, 'reset'); a.Toolbar.Visible = 'off'; end
         imshow(patch, 'Parent', ax(1));
         hold(ax(1), 'on');
         plot(ax(1), [1 numel(cols)], [cy cy], 'r:');

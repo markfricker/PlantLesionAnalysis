@@ -12,6 +12,7 @@ function appHueSample(app, event)
     bins = h.min:h.increment:h.max;
     ax = app.PlotAxes1;
     cla(ax, 'reset');
+    ax.Toolbar.Visible = 'off';
     hold(ax, 'on');
     for v = [app.p.leaf.colour.bands.yellowMin app.p.leaf.colour.bands.yellowMax]
         xline(ax, v, ':', 'Color', [0.8 0.7 0]);

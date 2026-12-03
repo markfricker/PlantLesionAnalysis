@@ -5,7 +5,7 @@ function appPlot(app, what)
 
     r = app.r;
     ax = [app.PlotAxes1 app.PlotAxes2 app.PlotAxes3];
-    for a = ax, cla(a, 'reset'); end
+    for a = ax, cla(a, 'reset'); a.Toolbar.Visible = 'off'; end
     useMm = app.PlotMmCheckBox.Value;
     useLog = app.PlotLogCheckBox.Value;
     switch what
