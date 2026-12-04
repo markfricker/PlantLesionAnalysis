@@ -98,10 +98,11 @@ How the program works shapes how leaves should be scanned:
 |  | Ground Truth     |   Image controls: what each view shows,        |
 |                     |   Outlines, Link views, Fit, Brighten          |
 |                     +------------------------------------------------+
+|                     |   Status line: what the app is doing, or       |
+|                     |   what it is waiting for                       |
+|                     +------------------------------------------------+
 |                     |   Plot 1        Plot 2        Plot 3           |
 +---------------------+------------------------------------------------+
-|  Status line: what the app is doing, or what it is waiting for       |
-+----------------------------------------------------------------------+
 ```
 
 - **The tabs on the left** follow the order of the work: **File** →
@@ -122,8 +123,9 @@ How the program works shapes how leaves should be scanned:
   mask edits and the leaf numbers on the views.
 - **Brighten** lifts dark areas of the displayed image. It is for viewing
   dark leaves only and does **not** change the analysis.
-- **The status line** at the bottom says what to do next while the app is
-  waiting for you to draw, and reports when steps have finished.
+- **The status line**, between the image controls and the plots, says what
+  to do next while the app is waiting for you to draw, and reports when
+  steps have finished.
 
 **How steps are run.** Each button runs its own step *and any earlier step
 that is out of date*. If you change a setting, the steps that depend on it
