@@ -25,11 +25,6 @@ classdef LesionApp < matlab.apps.App
         StatusLabel                     matlab.ui.control.Label
         WorkflowTabGroup                matlab.ui.container.TabGroup
         FileTab                         matlab.ui.container.Tab
-        BatchPanel                      matlab.ui.container.Panel
-        BatchStatusLabel                matlab.ui.control.Label
-        BatchRunButton                  matlab.ui.control.Button
-        BatchOverlayCheckBox            matlab.ui.control.CheckBox
-        BatchNoteLabel                  matlab.ui.control.Label
         CalibrationPanel                matlab.ui.container.Panel
         CalibrationResultLabel          matlab.ui.control.Label
         CalibrationLengthEditField      matlab.ui.control.NumericEditField
@@ -47,12 +42,14 @@ classdef LesionApp < matlab.apps.App
         ProfileDropDown                 matlab.ui.control.DropDown
         ProfileLabel                    matlab.ui.control.Label
         ImageFilePanel                  matlab.ui.container.Panel
-        RunAllLabel                     matlab.ui.control.Label
+        BatchStatusLabel                matlab.ui.control.Label
+        BatchOverlayCheckBox            matlab.ui.control.CheckBox
         RunAllButton                    matlab.ui.control.Button
+        RunCurrentLabel                 matlab.ui.control.Label
+        RunCurrentButton                matlab.ui.control.Button
         ImageSizeLabel                  matlab.ui.control.Label
         RotateCheckBox                  matlab.ui.control.CheckBox
         ImageFileLabel                  matlab.ui.control.Label
-        LoadImageButton                 matlab.ui.control.Button
         ImageRemoveAllButton            matlab.ui.control.Button
         ImageRemoveButton               matlab.ui.control.Button
         ImageAddAllButton               matlab.ui.control.Button
@@ -268,15 +265,15 @@ classdef LesionApp < matlab.apps.App
             appAction(app, 'ImageSelectedListBoxValueChanged', event)
         end
 
-        % Button pushed function: LoadImageButton
-        function LoadImageButtonPushed(app, event)
-            appAction(app, 'LoadImageButtonPushed', event)
-        end
-
         % Value changed function: AlignCheckBox, AspectEditField, 
         % ...and 41 other components
         function ParameterValueChanged(app, event)
             appParameterChanged(app, event)
+        end
+
+        % Button pushed function: RunCurrentButton
+        function RunCurrentButtonPushed(app, event)
+            appAction(app, 'RunCurrentButtonPushed', event)
         end
 
         % Button pushed function: RunAllButton
@@ -327,11 +324,6 @@ classdef LesionApp < matlab.apps.App
         % Value changed function: BatchOverlayCheckBox
         function BatchOverlayCheckBoxValueChanged(app, event)
             appAction(app, 'BatchOverlayCheckBoxValueChanged', event)
-        end
-
-        % Button pushed function: BatchRunButton
-        function BatchRunButtonPushed(app, event)
-            appAction(app, 'BatchRunButtonPushed', event)
         end
 
         % Button pushed function: CropDrawButton

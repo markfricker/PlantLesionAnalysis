@@ -1,7 +1,8 @@
 function appImageList(app, what, event)
-%APPIMAGELIST  The File tab's image lists (as AnalyzER's): a folder's scans
-%   and the Selected images, which are loaded with a click and run by
-%   Run batch.
+%APPIMAGELIST  The File tab's image lists (as AnalyzER's): scans are chosen
+%   in 'In folder' (left) and moved with > / >> into Selected (right). A
+%   click in Selected opens that scan, which Run current analyses; Run all
+%   analyses every scan in Selected.
 %   appImageList(app, what, event), what:
 %     'folder'     choose a folder (event: its path, for scripting) and list
 %                  its scans in 'In folder'
@@ -9,9 +10,13 @@ function appImageList(app, what, event)
 %     'add'        add the highlighted 'In folder' scans to Selected (event:
 %                  a cell array of file names or paths, for scripting)
 %     'addAll'     add every 'In folder' scan
+%                  (after either, with no scan open, the first one added
+%                  is opened)
 %     'remove'     remove the highlighted Selected scan
 %     'removeAll'  empty Selected
-%     'select'     load the Selected scan clicked
+%     'select'     open the Selected scan clicked (event: a file path, for
+%                  scripting: add it to Selected if needed and open it,
+%                  even if it is already open)
 %     'loaded'     after a scan is loaded (event: its file): add it to
 %                  Selected and highlight it
 %   Lists show file names; their ItemsData are the full paths. Scans are
@@ -49,9 +54,9 @@ function appImageList(app, what, event)
             if iscell(event) && ~isempty(event)
                 files = cellfun(@(f) pick(in, f), event, 'UniformOutput', false);
             end
-            addFiles(sel, files);
+            openFirst(app, addFiles(sel, files));
         case 'addAll'
-            addFiles(sel, in.ItemsData);
+            openFirst(app, addFiles(sel, in.ItemsData));
         case 'remove'
             if isempty(sel.Items) || isempty(sel.Value), return, end
             k = find(strcmp(sel.ItemsData, sel.Value), 1);
@@ -66,6 +71,10 @@ function appImageList(app, what, event)
             sel.Items = {};
             sel.ItemsData = {};
         case 'select'
+            if ischar(event) || isstring(event)        % scripting: open this file
+                appLoadImage(app, char(event));
+                return
+            end
             f = sel.Value;
             if isempty(f) || strcmp(f, app.state.imageFile), return, end
             appLoadImage(app, f);
@@ -103,14 +112,21 @@ function ext = types(app)
     if app.ImageExtJpgCheckBox.Value, ext = [ext, {'.jpg', '.jpeg'}]; end
 end
 
-function addFiles(sel, files)
-% add files (full paths) not already in the Selected list, in order
+function files = addFiles(sel, files)
+% add files (full paths) not already in the Selected list, in order;
+% returns those added
     files = cellstr(files);
     files = files(~ismember(files, sel.ItemsData));
     if isempty(files), return, end
     [~, n, e] = cellfun(@fileparts, files, 'UniformOutput', false);
     sel.Items = [sel.Items, reshape(strcat(n, e), 1, [])];
     sel.ItemsData = [sel.ItemsData, reshape(files, 1, [])];
+end
+
+function openFirst(app, files)
+% with no scan open, open the first of the scans just added
+    if isempty(files) || ~isempty(app.state.imageFile), return, end
+    appLoadImage(app, files{1});
 end
 
 function showLoaded(app)

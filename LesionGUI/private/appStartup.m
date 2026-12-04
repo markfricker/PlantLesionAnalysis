@@ -57,11 +57,20 @@ function appStartup(app)
     app.ImageInFolderListBox.DoubleClickedFcn = @(~, ~) appImageList(app, 'add', []);
     app.ImageInFolderListBox.ItemsData = {};
     app.ImageSelectedListBox.ItemsData = {};
+    app.ImageInFolderListBox.Tooltip = 'Scans in the folder. Highlight some and press >, or double-click one, to add them to Selected.';
+    app.ImageSelectedListBox.Tooltip = 'Scans to analyse. Click one to open it; Run all analyses them all.';
+    app.ImageAddButton.Tooltip = 'Add the highlighted scans to Selected';
+    app.ImageAddAllButton.Tooltip = 'Add every scan in the folder to Selected';
+    app.ImageRemoveButton.Tooltip = 'Remove the highlighted scan from Selected';
+    app.ImageRemoveAllButton.Tooltip = 'Empty Selected';
+    app.RunCurrentButton.Tooltip = 'Run every step, crop to lesions, on the open scan with the settings shown';
+    app.RunAllButton.Tooltip = ['Analyse every scan in Selected (profile + each scan''s saved settings) ' ...
+        'and write the results to a ''results'' folder beside the first'];
     title(app.PlotAxes1, ''); title(app.PlotAxes2, ''); title(app.PlotAxes3, '');
 
     appScoring(app, 'load');                        % no scan yet: empty scores
     appParamsToControls(app);
     appViewItems(app);
     app.ParametersSourceLabel.Text = ['Profile: ' app.ProfileDropDown.Value];
-    appStatus(app, 'Load an image to start (File tab).');
+    appStatus(app, 'Choose a folder of scans and add them to Selected to start (File tab).');
 end

@@ -142,11 +142,13 @@ Every setting has a tooltip: hover over a control to see what it does.
    file types are listed: **\*.tif**, **\*.png**, **\*.jpg**, or **All image
    types** (every format MATLAB can read). Overlay and mask images the
    program has written itself are never listed.
-2. Double-click a scan (or highlight it and click **Add**) to put it in the
-   **Selected** list. **Add all** adds every scan in the folder. **Remove**
-   takes the highlighted scan off the list and **Remove all** empties it.
-3. Click a scan in **Selected** to load it. (**Load image...** opens a single
-   file directly.)
+2. Highlight scans (Ctrl- or Shift-click for several) and click **>** to
+   put them in the **Selected** list on the right, or double-click a scan.
+   **>>** adds every scan in the folder. **<** takes the highlighted scan off
+   the list and **<<** empties it.
+3. Click a scan in **Selected** to open it. When no scan is open yet, the
+   first scan you add is opened for you. The open scan's name is shown under
+   the lists.
 
 View A shows the whole scan, and the image size appears under the file name.
 Tick **Rotate 90** if your leaves lie horizontally on the scan.
@@ -167,9 +169,10 @@ Tick **Rotate 90** if your leaves lie horizontally on the scan.
   - **From image dpi** switches back to the file's dpi.
   - Untick **Use** to work in pixels.
 
-> **Shortcut:** once a scan's settings are right, **Run all steps** (File
-> tab) runs everything from crop to lesions in one go, with the settings
-> shown on the tabs.
+> **Shortcut:** once a scan's settings are right, **Run current** (File
+> tab) runs everything from crop to lesions on the open scan in one go, with
+> the settings shown on the tabs. **Run all** does the same for every scan
+> in *Selected* (see section 6).
 
 ### Step 3: crop to the leaves (Leaves tab, *Crop* panel)
 
@@ -330,10 +333,11 @@ The label under the buttons says where the current settings came from.
    Save those as a profile with **Save as...** in `configs`.
 2. For every scan: open it, set its crop (and any mask edits), check the
    leaf mask, and click **Save for scan**.
-3. Put all the scans in **Selected** and click **Run batch** (*Batch*
-   panel).
+3. Put all the scans in **Selected** and click **Run all** (File tab).
+   If the open scan's settings have changed since you saved them, you are
+   asked whether to save them first.
 
-**Batch runs** analyse every scan in *Selected* with the chosen profile
+**Run all** analyses every scan in *Selected* with the chosen profile
 plus each scan's own saved settings. Results go to a `results` folder
 beside the first scan:
 
@@ -461,7 +465,7 @@ whether it helped.
 | Faint lesions missed | Lower **Min response**, and check **Scale** with **Lesion profile**. |
 | Neighbouring lesions found as one | Lower the largest **Scale** or raise **Peak fraction**. |
 | Sizes are in pixels, not mm | The scan has no dpi recorded. Calibrate with **Draw line** on a ruler. |
-| A setting change seems to have no effect | Press the run button for that step (or **Detect lesions** / **Run all steps**). Changes take effect only when steps are rerun. |
+| A setting change seems to have no effect | Press the run button for that step (or **Detect lesions** / **Run current**). Changes take effect only when steps are rerun. |
 | A scan failed in a batch | See the `lesion_batch_*.txt` log in the `results` folder. Open that scan in the app to find the problem. |
 | The app runs out of memory | Close other programs and crop tightly. For batches, run in serial or with fewer parallel workers. |
 
@@ -490,7 +494,7 @@ lesionBatchRun('D:\scans', 'Profile', 'configs\scan800dpi.mat')
 ```
 
 This uses each scan's `_parameters.mat` if it has one, and writes the same
-`results` folder as **Run batch**. If you have the Parallel Computing
+`results` folder as **Run all**. If you have the Parallel Computing
 Toolbox, add `'UseParallel', true` to analyse several scans at once (allow
 3–5 GB of memory per worker; choose the number with `'Workers', n`).
 

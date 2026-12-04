@@ -5,19 +5,19 @@ function appAction(app, callback, event)
 %
 %   Scripting hook: actions that open a file dialog or wait for drawing
 %   accept the answer in place of the event, e.g.
-%       app.LoadImageButtonPushed('D:\scans\leaf1.tiff')
 %       app.ImageFolderButtonPushed('D:\scans')
 %       app.ImageAddButtonPushed({'leaf1.tiff', 'leaf2.tiff'})
+%       app.ImageSelectedListBoxValueChanged('D:\scans\leaf1.tiff')  % open (add to Selected if needed)
 %       app.CropDrawButtonPushed([200 900 2100 8300])     % [x y w h]
 %       app.EditDelLineButtonPushed([100 100; 600 100])  % vertices
 
     switch callback
         % ---------------- file -------------------------------------------
-        case 'LoadImageButtonPushed'
-            f = fileFromEvent(event, @() uigetfile({'*.tif;*.tiff;*.png;*.jpg', 'Scans'}, 'Load a scan'));
-            if ~isempty(f), appLoadImage(app, f); end
-        case 'RunAllButtonPushed'
+        case 'RunCurrentButtonPushed'
+            if ~hasImage(app), return, end
             appRunTo(app, 'lesions');
+        case 'RunAllButtonPushed'
+            appBatch(app);
         case 'ImageFolderButtonPushed'
             appImageList(app, 'folder', event);
         case 'ImageExtCheckBoxValueChanged'
@@ -83,11 +83,9 @@ function appAction(app, callback, event)
             change(app, struct('file', struct('main', struct('calibration', ...
                 struct('use', true, 'source', 'dpi')))), 'crop');
 
-        % ---------------- batch -------------------------------------------------------
+        % ---------------- Run all ----------------------------------------------------
         case 'BatchOverlayCheckBoxValueChanged'
-            % read when the batch runs
-        case 'BatchRunButtonPushed'
-            appBatch(app);
+            % read when Run all runs
 
         % ---------------- crop -------------------------------------------------------
         case 'CropDrawButtonPushed'
@@ -200,7 +198,7 @@ end
 
 function ok = hasImage(app)
     ok = isfield(app.r, 'image');
-    if ~ok, appAlert(app, 'Load a scan first (File tab).'); end
+    if ~ok, appAlert(app, 'Open a scan first: in the File tab, add scans to Selected and click one.'); end
 end
 
 function ok = cropDone(app)

@@ -44,7 +44,7 @@ function appLoadImage(app, file)
         app.state.paramFile = '';
     end
 
-    app.ImageFileLabel.Text = [name ext];
+    app.ImageFileLabel.Text = ['Open: ' name ext];
     app.ImageFileLabel.Tooltip = file;
     app.ImageSizeLabel.Text = sprintf('%d x %d pixels', size(im, 2), size(im, 1));
     app.ParametersSourceLabel.Text = source;
@@ -61,5 +61,5 @@ function appLoadImage(app, file)
     end
     appResults(app);
     appImageList(app, 'loaded', file);
-    appStatus(app, sprintf('Loaded %s. %s. Next: crop (Leaves tab), or Run all steps.', [name ext], source));
+    appStatus(app, sprintf('Loaded %s. %s. Next: crop (Leaves tab), or Run current.', [name ext], source));
 end

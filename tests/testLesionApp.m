@@ -31,7 +31,7 @@ end
 
 function testWorkflowMatchesPipeline(tc)
     app = tc.TestData.app;
-    app.LoadImageButtonPushed(tc.TestData.image);
+    app.ImageSelectedListBoxValueChanged(tc.TestData.image);
     tc.verifyEqual(size(app.r.image, 3), 3);
 
     app.CropDrawButtonPushed([20 30 640 840]);
@@ -69,9 +69,9 @@ end
 
 function testOptionalToolsAndExport(tc)
     app = tc.TestData.app;
-    app.LoadImageButtonPushed(tc.TestData.image);
+    app.ImageSelectedListBoxValueChanged(tc.TestData.image);
     app.ReferenceBackButtonPushed([5 5 30 30]);
-    app.RunAllButtonPushed([]);
+    app.RunCurrentButtonPushed([]);
     tc.verifyTrue(ismember('lesions', app.state.done));
 
     app.HueSampleButtonPushed([150 300 20 40; 300 400 10 10]);
@@ -109,7 +109,7 @@ end
 
 function testParametersSavedForScanAndBatch(tc)
     app = tc.TestData.app;
-    app.LoadImageButtonPushed(tc.TestData.image);
+    app.ImageSelectedListBoxValueChanged(tc.TestData.image);
     app.CropDrawButtonPushed([20 30 640 840]);
     app.ReferenceBackButtonPushed([5 5 30 30]);
     app.ParametersSaveButtonPushed([]);
@@ -119,7 +119,7 @@ function testParametersSavedForScanAndBatch(tc)
     % reopening the scan restores its crop
     app.ParametersResetButtonPushed([]);
     tc.verifyEmpty(app.p.process.main.crop.roi);
-    app.LoadImageButtonPushed(tc.TestData.image);
+    app.ImageSelectedListBoxValueChanged(tc.TestData.image);
     tc.verifyEqual(app.p.process.main.crop.roi, [20 30 640 840]);
 
     % the image lists: the folder's two scans; loading added scan1 to Selected
@@ -156,7 +156,7 @@ function testParametersSavedForScanAndBatch(tc)
     app.ImageAddAllButtonPushed([]);
 
     % batch over the Selected scans uses that file for scan1 and defaults for scan2
-    app.BatchRunButtonPushed([]);
+    app.RunAllButtonPushed([]);
     s = app.ResultsTable.Data;
     tc.verifyEqual(height(s), 2);
     tc.verifyTrue(all(s.Status == "done"));
@@ -168,7 +168,7 @@ function testScoringTab(tc)
     app = tc.TestData.app;
     scores = fullfile(tc.TestData.folder, 'scan1_scores.mat');
     tc.addTeardown(@() deleteIfThere(scores));
-    app.LoadImageButtonPushed(tc.TestData.image);
+    app.ImageSelectedListBoxValueChanged(tc.TestData.image);
     app.CropDrawButtonPushed([20 30 640 840]);
     app.ReferenceBackButtonPushed([5 5 30 30]);
     app.WorkflowTabGroup.SelectedTab = app.GroundTruthTab;
@@ -252,7 +252,7 @@ function testScoringTab(tc)
     tc.verifyGreaterThan(app.state.score.eval.summary.LeafStrokePixels, 100);
 
     % saved scores come back with the scan; leaving the tab clears the marks
-    app.LoadImageButtonPushed(tc.TestData.image);
+    app.ImageSelectedListBoxValueChanged(tc.TestData.image);
     tc.verifyEqual(height(app.state.score.S.lesions), 1);
     tc.verifyEqual(height(app.state.score.S.strokes), 2);
     app.WorkflowTabGroup.SelectedTab = app.ResultsTab;
@@ -269,6 +269,18 @@ function clickDetail(app, xy, type, varargin)
     h.ButtonDownFcn(h, ev);
 end
 
+function testAddOpensFirstScan(tc)
+    % with no scan open, adding scans to Selected opens the first;
+    % Run current then runs every step on it
+    app = tc.TestData.app;
+    app.ImageFolderButtonPushed(tc.TestData.folder);
+    app.ImageAddAllButtonPushed([]);
+    tc.verifyEqual(app.state.imageFile, tc.TestData.image);
+    tc.verifyEqual(app.ImageSelectedListBox.Value, tc.TestData.image);
+    app.RunCurrentButtonPushed([]);
+    tc.verifyTrue(ismember('lesions', app.state.done));
+end
+
 function deleteIfThere(f)
     if isfile(f), delete(f); end
 end
@@ -277,7 +289,7 @@ function testColourSmoothingControls(tc)
     % the Crop panel's colour smoothing controls set the parameters and
     % mark the crop step (and everything after it) out of date
     app = tc.TestData.app;
-    app.LoadImageButtonPushed(tc.TestData.image);
+    app.ImageSelectedListBoxValueChanged(tc.TestData.image);
     app.CropRunButtonPushed([]);
     tc.verifyFalse(app.CropColourSmoothCheckBox.Value);
     app.CropColourSmoothCheckBox.Value = true;
