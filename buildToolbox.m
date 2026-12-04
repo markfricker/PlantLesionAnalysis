@@ -7,8 +7,10 @@ function buildToolbox(version)
 %       buildToolbox('2.1')
 %
 %   The script:
-%     1. Updates and checks docs/UserGuide.md (refreshUserGuide); problems
-%        are warnings and never stop the build.
+%     1. Updates and checks docs/UserGuide.md (refreshUserGuide), then
+%        remakes docs/UserGuide.pdf and .docx from it (exportUserGuide,
+%        needs pandoc and XeLaTeX); problems are warnings and never stop
+%        the build.
 %     2. Copies the run-time files into a temporary staging area
 %        (stageLesionApp, shared with buildStandalone).
 %     3. Adds every staged folder holding .m files to the installed MATLAB
@@ -41,9 +43,11 @@ ensureProjectOpen(repoRoot);   % the dependency check needs the project path
 %% ---- User guide ---------------------------------------------------------------
 % Update its generated sections (version, settings glossary) and check the
 % rest against the code before staging, so the shipped copy is current.
+% Then remake the PDF and Word copies from it.
 % Problems are reported as a warning; they never stop the build.
 addpath(fullfile(repoRoot, 'utils'));
 refreshUserGuide(version);
+exportUserGuide();
 
 %% ---- Stage ------------------------------------------------------------------
 if ~isfolder(outDir), mkdir(outDir); end
@@ -73,7 +77,7 @@ readmeFile = fullfile(stageDir, 'README.md');
 fid = fopen(readmeFile, 'w', 'n', 'UTF-8');
 fprintf(fid, '# %s %s\n\n%s.\n\n', appName, version, appDesc);
 fprintf(fid, 'Start it from Apps > My Apps, or type `LesionApp` in the Command Window.\n\n');
-fprintf(fid, 'The user guide is in the `docs` folder of the installed toolbox (UserGuide.md).\n');
+fprintf(fid, 'The user guide is in the `docs` folder of the installed toolbox (UserGuide.pdf, UserGuide.docx or UserGuide.md).\n');
 fclose(fid);
 
 opts = matlab.addons.toolbox.ToolboxOptions(stageDir, TOOLBOX_UUID);
