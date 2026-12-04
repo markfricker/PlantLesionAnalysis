@@ -11,12 +11,14 @@ function results = buildStandalone(version, varargin)
 %       buildStandalone('2.1', 'KeepStaging', true)  % keep the staged files
 %
 %   The script:
-%     1. Stages the same files as buildToolbox (stageLesionApp).
-%     2. Compiles LesionApp with every staged folder added as
+%     1. Updates and checks docs/UserGuide.md (refreshUserGuide); problems
+%        are warnings and never stop the build.
+%     2. Stages the same files as buildToolbox (stageLesionApp).
+%     3. Compiles LesionApp with every staged folder added as
 %        AdditionalFiles, so the folder layout is kept inside the deployed
 %        archive: LesionApp.xml beside LesionApp.m, private/ beside the app,
 %        configs/ where appProfiles looks for it.
-%     3. Packages a web installer (downloads the MATLAB Runtime on demand).
+%     4. Packages a web installer (downloads the MATLAB Runtime on demand).
 %
 %   Output: LesionGUI/release/standalone_v<version>/
 %       app/        PlantLesionAnalysis.exe, mccExcludedFiles.log, requiredMCRProducts.txt
@@ -53,6 +55,13 @@ if isfolder(outRoot), rmdir(outRoot, 's'); end
 mkdir(appDir);
 
 ensureProjectOpen(repoRoot);   % the dependency check needs the project path
+
+%% ---- User guide ---------------------------------------------------------------
+% Update its generated sections (version, settings glossary) and check the
+% rest against the code before staging, so the shipped copy is current.
+% Problems are reported as a warning; they never stop the build.
+addpath(fullfile(repoRoot, 'utils'));
+refreshUserGuide(version);
 
 %% ---- Stage ------------------------------------------------------------------
 stageDir = stageLesionApp(relDir);

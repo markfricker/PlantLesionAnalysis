@@ -7,11 +7,13 @@ function buildToolbox(version)
 %       buildToolbox('2.1')
 %
 %   The script:
-%     1. Copies the run-time files into a temporary staging area
+%     1. Updates and checks docs/UserGuide.md (refreshUserGuide); problems
+%        are warnings and never stop the build.
+%     2. Copies the run-time files into a temporary staging area
 %        (stageLesionApp, shared with buildStandalone).
-%     2. Adds every staged folder holding .m files to the installed MATLAB
+%     3. Adds every staged folder holding .m files to the installed MATLAB
 %        path (private/ folders excepted: MATLAB finds them on its own).
-%     3. Packages the .mltbx, registers LesionApp under Apps > My Apps, and
+%     4. Packages the .mltbx, registers LesionApp under Apps > My Apps, and
 %        removes the staging directory.
 %
 %   Output: LesionGUI/release/PlantLesionAnalysis_v<version>.mltbx
@@ -35,6 +37,13 @@ outFile = fullfile(outDir, sprintf('PlantLesionAnalysis_v%s.mltbx', strrep(versi
 TOOLBOX_UUID = 'b3d1c654-4d37-4d2a-98b8-a5138db82ec6';
 
 ensureProjectOpen(repoRoot);   % the dependency check needs the project path
+
+%% ---- User guide ---------------------------------------------------------------
+% Update its generated sections (version, settings glossary) and check the
+% rest against the code before staging, so the shipped copy is current.
+% Problems are reported as a warning; they never stop the build.
+addpath(fullfile(repoRoot, 'utils'));
+refreshUserGuide(version);
 
 %% ---- Stage ------------------------------------------------------------------
 if ~isfolder(outDir), mkdir(outDir); end

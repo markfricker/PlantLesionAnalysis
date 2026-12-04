@@ -1,5 +1,9 @@
 # Plant Lesion Analysis: user guide
 
+<!-- BEGIN GENERATED: version (refreshUserGuide; do not edit) -->
+*Version 2.0. Needs MATLAB R2026b or later.*
+<!-- END GENERATED: version -->
+
 This guide is for people who want to **measure lesions on their scans**. It
 takes you from a set of scanned leaves to a spreadsheet of leaf and lesion
 measurements. You do not need to read or change any code. (For how the app
@@ -44,6 +48,7 @@ All sizes are given in mm and mm² when the scan records its resolution
 - MATLAB **R2026b** or later (the app's file format requires it), with
   - Image Processing Toolbox
   - Statistics and Machine Learning Toolbox
+  - Signal Processing Toolbox (used by *Remove veins*)
   - Parallel Computing Toolbox (optional, only to run batches in parallel)
 - Memory: a full 800 dpi A4 scan needs about 3–5 GB while it is analysed.
   16 GB of RAM is a comfortable minimum.
@@ -133,9 +138,13 @@ Every setting has a tooltip: hover over a control to see what it does.
 ### Step 1: open a scan (File tab)
 
 1. Click **Folder...** and choose the folder that holds your scans. They are
-   listed under **In folder**.
+   listed under **In folder**. The tick boxes above the list choose which
+   file types are listed: **\*.tif**, **\*.png**, **\*.jpg**, or **All image
+   types** (every format MATLAB can read). Overlay and mask images the
+   program has written itself are never listed.
 2. Double-click a scan (or highlight it and click **Add**) to put it in the
-   **Selected** list. **Add all** adds every scan in the folder.
+   **Selected** list. **Add all** adds every scan in the folder. **Remove**
+   takes the highlighted scan off the list and **Remove all** empties it.
 3. Click a scan in **Selected** to load it. (**Load image...** opens a single
    file directly.)
 
@@ -397,6 +406,11 @@ own lesions are hidden while you score, so they cannot influence you.
    a false detection, so a region must be scored completely. A few regions
    of about 1–3 cm per scan are enough to start. Include healthy and
    diseased leaves, and each time point.
+   - Regions are listed on the tab. Click one in the list (or click
+     **Show region**) to move view B back to it.
+   - **Delete region** removes the highlighted region and the lesion marks
+     inside it (it asks first). Healthy-leaf and background paint stays.
+   - **Whole crop** zooms view A out to the whole crop again.
 3. Choose what a click means with **Click**, or with keys **1–5**:
    - **lesion**: click the centre of each lesion.
    - **uncertain**: for lesions you are not sure about; these count neither
@@ -497,27 +511,71 @@ options.
 Settings are grouped as `area.module.step.name`. This is the name shown in
 **Edit all...** and in the *Parameters* sheet of an Excel export.
 
-| Setting | Control | Default |
-|---|---|---|
-| `file.main.load.rotate` | Rotate 90 | off |
-| `file.main.calibration.use` / `.source` / `.lengthMm` | Calibration panel | on / `dpi` / 1 mm |
-| `process.main.crop.roi` | Crop rectangle | whole image |
-| `process.main.crop.colourSmoothUse` / `Sigma` | Colour smoothing, Sigma | off / 1.5 |
-| `process.main.crop.subsampleUse` / `Kernel` | Sub-sample, Kernel | off / 3 |
-| `process.main.reference.backRoi`, `leafRoi`, `lesionRoi` | Colour reference | none |
-| `process.background.shading.use` | Shading | off |
-| `leaf.segmentation.criterion1..3` | Leaf segmentation rows | 1: blue, `auto`; 2, 3: off |
-| `leaf.segmentation.criteria.sdFactor` | SD x | 3 |
-| `leaf.segmentation.cleanup.minAreaUse` / `minArea` | Min area | on / 10000 px |
-| `leaf.segmentation.edit.*` | Edit leaf mask | none |
-| `leaf.colour.hueScale.min` / `max` / `increment` | Range, step | 0.08 / 0.25 / 0.005 |
-| `leaf.colour.bands.yellowMin` / `yellowMax` | Yellow band | 0.09 / 0.16 |
-| `leaf.colour.bands.greenMin` / `greenMax` | Green band | 0.17 / 0.24 |
-| `leaf.process.align.use` | Align leaves | on |
-| `leaf.process.veins.use` | Remove veins | on |
-| `leaf.process.mask.border` | Border | 5 px |
-| `lesion.detection.hue` / `saturation` / `intensity` | Hue / Saturation / Value | on, `neg` / off / on, `neg` |
-| `lesion.detection.scale.min` / `max` | Scale ... to ... | 7 / 13 px |
-| `lesion.detection.scale.aspect` | Aspect | 3 |
-| `lesion.detection.threshold.correlation` | Min response | 0.05 |
-| `lesion.detection.threshold.intensity` | Peak fraction | 0.1 |
+<!-- BEGIN GENERATED: settings (refreshUserGuide; do not edit) -->
+| Setting | Control | Default | Allowed |
+|---|---|---|---|
+| `file.main.load.rotate` | Image: Rotate 90 | off | on / off |
+| `file.main.calibration.use` | Calibration: Use | on | on / off |
+| `file.main.calibration.source` | Calibration: Draw line / From image dpi | `dpi` | `dpi`, `line` |
+| `file.main.calibration.line` | drawn in view A | none | drawn |
+| `file.main.calibration.lengthMm` | Calibration: Length (mm) | 1 | ≥ 0 |
+| `process.main.crop.roi` | drawn in view A | none | drawn |
+| `process.main.crop.subsampleUse` | Crop: Sub-sample | off | on / off |
+| `process.main.crop.subsampleKernel` | Crop: Kernel | 3 | `3`, `5`, `7`, `9`, `11`, `13`, `15` |
+| `process.main.crop.colourSmoothUse` | Crop: Colour smoothing (JPEG scans) | off | on / off |
+| `process.main.crop.colourSmoothSigma` | Crop: Sigma | 1.5 | 0.3–10 |
+| `process.main.reference.backRoi` | drawn in view A | none | drawn |
+| `process.main.reference.leafRoi` | drawn in view A | none | drawn |
+| `process.main.reference.lesionRoi` | drawn in view A | none | drawn |
+| `process.background.shading.use` | Colour reference: Shading | off | on / off |
+| `process.background.shading.subsample` | *Edit all...* only | 5 | ≥ 1, whole |
+| `process.background.shading.erodeSize` | *Edit all...* only | 5 | ≥ 1, whole |
+| `process.background.shading.smoothSize` | *Edit all...* only | 15 | ≥ 1, whole |
+| `leaf.segmentation.criterion1.use` | Leaf segmentation: Use | on | on / off |
+| `leaf.segmentation.criterion1.channel` | Leaf segmentation: Channel | `blue` | `red`, `green`, `blue`, `hue`, `saturation`, `intensity`, `area` |
+| `leaf.segmentation.criterion1.method` | Leaf segmentation: Method | `auto` | `auto`, `bk - SD`, `bk + SD`, `>`, `<`, `==`, `>=`, `<=`, `~=` |
+| `leaf.segmentation.criterion1.value` | Leaf segmentation: Value | 1 | any number |
+| `leaf.segmentation.criterion2.use` | Leaf segmentation: Use | off | on / off |
+| `leaf.segmentation.criterion2.channel` | Leaf segmentation: Channel | `red` | `red`, `green`, `blue`, `hue`, `saturation`, `intensity`, `area` |
+| `leaf.segmentation.criterion2.method` | Leaf segmentation: Method | `auto` | `auto`, `bk - SD`, `bk + SD`, `>`, `<`, `==`, `>=`, `<=`, `~=` |
+| `leaf.segmentation.criterion2.value` | Leaf segmentation: Value | 1 | any number |
+| `leaf.segmentation.criterion3.use` | Leaf segmentation: Use | off | on / off |
+| `leaf.segmentation.criterion3.channel` | Leaf segmentation: Channel | `red` | `red`, `green`, `blue`, `hue`, `saturation`, `intensity`, `area` |
+| `leaf.segmentation.criterion3.method` | Leaf segmentation: Method | `auto` | `auto`, `bk - SD`, `bk + SD`, `>`, `<`, `==`, `>=`, `<=`, `~=` |
+| `leaf.segmentation.criterion3.value` | Leaf segmentation: Value | 1 | any number |
+| `leaf.segmentation.criteria.sdFactor` | Leaf segmentation: SD x | 3 | `0`, `1`, `2`, `3`, `4`, `5`, `6` |
+| `leaf.segmentation.cleanup.medianSize` | *Edit all...* only | 5 | ≥ 1, whole |
+| `leaf.segmentation.cleanup.minAreaUse` | Leaf segmentation: Min area | on | on / off |
+| `leaf.segmentation.cleanup.minArea` | Leaf segmentation: Min area | 10000 | ≥ 0, whole |
+| `leaf.segmentation.edit.use` | set by editing the leaf mask | off | on / off |
+| `leaf.segmentation.edit.lineThickness` | Edit leaf mask: Line width | 3 | `1`, `2`, `3`, `4`, `5`, `6` |
+| `leaf.segmentation.edit.addLine` | drawn in view A | none | drawn |
+| `leaf.segmentation.edit.delLine` | drawn in view A | none | drawn |
+| `leaf.segmentation.edit.addArea` | drawn in view A | none | drawn |
+| `leaf.segmentation.edit.delArea` | drawn in view A | none | drawn |
+| `leaf.colour.hueScale.min` | Leaf colour (hue): Range | 0.08 | 0–1 |
+| `leaf.colour.hueScale.max` | Leaf colour (hue): Range | 0.25 | 0–1 |
+| `leaf.colour.hueScale.increment` | Leaf colour (hue): step | 0.005 | 0–1 |
+| `leaf.colour.bands.yellowMin` | Leaf colour (hue): Yellow band | 0.09 | 0–1 |
+| `leaf.colour.bands.yellowMax` | Leaf colour (hue): Yellow band | 0.16 | 0–1 |
+| `leaf.colour.bands.greenMin` | Leaf colour (hue): Green band | 0.17 | 0–1 |
+| `leaf.colour.bands.greenMax` | Leaf colour (hue): Green band | 0.24 | 0–1 |
+| `leaf.colour.maxIntensity.nPixels` | *Edit all...* only | 1000 | ≥ 1, whole |
+| `leaf.process.align.use` | Pre-processing: Align leaves | on | on / off |
+| `leaf.process.veins.use` | Pre-processing: Remove veins | on | on / off |
+| `leaf.process.veins.medianLength` | *Edit all...* only | 50 | ≥ 1, whole |
+| `leaf.process.veins.smoothSize` | *Edit all...* only | 7 | ≥ 1, whole |
+| `leaf.process.mask.border` | Pre-processing: Border | 5 | ≥ 0, whole |
+| `lesion.detection.hue.use` | Lesion detection: Hue | on | on / off |
+| `lesion.detection.hue.sign` | Lesion detection: Hue | `neg` | `neg`, `pos` |
+| `lesion.detection.saturation.use` | Lesion detection: Saturation | off | on / off |
+| `lesion.detection.saturation.sign` | Lesion detection: Saturation | `neg` | `neg`, `pos` |
+| `lesion.detection.intensity.use` | Lesion detection: Value | on | on / off |
+| `lesion.detection.intensity.sign` | Lesion detection: Value | `neg` | `neg`, `pos` |
+| `lesion.detection.scale.min` | Lesion detection: Scale | 7 | `5`, `7`, `9`, `11`, `13`, `15`, `17`, `19`, `21`, `23`, `25` |
+| `lesion.detection.scale.max` | Lesion detection: to | 13 | `5`, `7`, `9`, `11`, `13`, `15`, `17`, `19`, `21`, `23`, `25`, `27`, `29`, `31`, `33`, `35`, `37`, `39`, `41`, `43`, `45`, `47`, `49`, `51` |
+| `lesion.detection.scale.step` | *Edit all...* only | 2 | ≥ 1, whole |
+| `lesion.detection.scale.aspect` | Lesion detection: Aspect | 3 | ≥ 0 |
+| `lesion.detection.threshold.correlation` | Lesion detection: Min response | 0.05 | ≥ 0 |
+| `lesion.detection.threshold.intensity` | Lesion detection: Peak fraction | 0.1 | 0–1 |
+<!-- END GENERATED: settings -->
